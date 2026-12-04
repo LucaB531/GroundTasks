@@ -1,0 +1,29 @@
+import vue from '@vitejs/plugin-vue'
+import ui from '@nuxt/ui/vite'
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import { pwaManifest } from './pwa.manifest.js'
+
+// https://vite.dev/config/
+export default defineConfig({
+  // Relative base: works on GitHub Pages under any repository name.
+  base: './',
+  plugins: [
+    vue(),
+    ui({
+      // Dark mode only: the `dark` class is set on <html> in index.html.
+      colorMode: false,
+      ui: {
+        colors: {
+          primary: 'green',
+          neutral: 'slate',
+        },
+      },
+    }),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['logo.svg', 'apple-touch-icon.png'],
+      manifest: pwaManifest,
+    }),
+  ],
+})

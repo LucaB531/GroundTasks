@@ -19,6 +19,10 @@ export default defineConfig({
           neutral: 'slate',
         },
       },
+      // Bundle the icons used in the source, so they work offline on the apron.
+      icon: {
+        clientBundle: { scan: true },
+      },
     }),
     VitePWA({
       registerType: 'autoUpdate',

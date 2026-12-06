@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { TASK_STATUSES } from '../constants/taskStatuses'
 import { addTask, getAllTasks } from '../db/tasksRepository'
+import { newTask } from '../db/models'
 import { toDateString, toTimeString } from '../utils/dateTime'
 
 // All tasks of the current and pending days, kept in step with IndexedDB:
@@ -18,18 +19,18 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   // Creates an active task assigned now. `details` holds the form fields
-  // (flightNumber, airport, stand); an empty field is stored as null.
+  // (flightNumber, airport, stand); newTask stores an empty one as null.
   async function createTask(type, details) {
     const now = new Date()
-    const task = await addTask({
-      type,
-      status: TASK_STATUSES.ACTIVE,
-      date: toDateString(now),
-      flightNumber: details.flightNumber || null,
-      airport: details.airport || null,
-      stand: details.stand || null,
-      assigned: toTimeString(now),
-    })
+    const task = await addTask(
+      newTask({
+        ...details,
+        type,
+        status: TASK_STATUSES.ACTIVE,
+        date: toDateString(now),
+        assigned: toTimeString(now),
+      }),
+    )
     tasks.value.push(task)
     return task
   }

@@ -1,9 +1,10 @@
 import Dexie from 'dexie'
+import { TASKS_SCHEMA } from './models'
 
-// Local IndexedDB database. Only indexed fields are listed in the schema;
-// every other task field (times, bags, remarks…) is stored as-is.
+// Local IndexedDB database. The schema lists only the indexed fields; every
+// field of a task is declared in models.js.
 export const db = new Dexie('GroundTasks')
 
 db.version(1).stores({
-  tasks: '++id, date, type, status, [date+type]',
+  tasks: TASKS_SCHEMA,
 })

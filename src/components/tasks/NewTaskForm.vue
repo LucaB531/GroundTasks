@@ -3,10 +3,12 @@ import { computed, reactive } from 'vue'
 import FormattedInput from '../form/FormattedInput.vue'
 import { NEW_TASK_FIELDS, NEW_TASK_FIELD_ORDER } from '../../constants/newTaskFields'
 import { isValidIata, isValidStand, STAND_MIN, STAND_MAX } from '../../utils/validation'
+import { missingRequiredField, REQUIRED_FIELD } from '../../db/models'
 
 // Quick fields for a new task: flight number, airport code and stand, in the
-// order set for the task type. Every field is optional; values are cleaned up
-// as they are typed.
+// order set for the task type. One field is required per type (destination for
+// a departure, stand for an arrival); the others are optional. Values are
+// cleaned up as they are typed.
 const props = defineProps({
   type: { type: String, required: true },
   // Called with the field values once they are valid. While it runs (it can
@@ -29,8 +31,14 @@ const state = reactive({
   stand: '',
 })
 
+const requiredField = computed(() => REQUIRED_FIELD[props.type])
+
 function validate(values) {
   const errors = []
+  const missing = missingRequiredField({ ...values, type: props.type })
+  if (missing) {
+    errors.push({ name: missing, message: 'Required' })
+  }
   if (!isValidIata(values.airport)) {
     errors.push({ name: 'airport', message: 'Enter 3 letters' })
   }
@@ -47,7 +55,7 @@ async function submit(event) {
 
 <template>
   <UForm :state="state" :validate="validate" class="space-y-4" @submit="submit">
-    <UFormField v-for="field in fields" :key="field.name" :label="field.label" :name="field.name">
+    <UFormField v-for="field in fields" :key="field.name" :label="field.label" :name="field.name" :required="field.name === requiredField">
       <FormattedInput
         v-model="state[field.name]"
         :format="field.format"

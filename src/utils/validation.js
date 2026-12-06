@@ -1,5 +1,5 @@
-// Field rules from the spec. An empty value is always valid:
-// every field can be left empty and filled in later.
+// Format rules from the spec. An empty value passes these checks; which
+// fields are required is declared in db/models.js.
 
 export const STAND_MIN = 100
 export const STAND_MAX = 999

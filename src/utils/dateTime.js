@@ -2,6 +2,14 @@
 
 const pad = (n) => String(n).padStart(2, '0')
 
+// A day, in ms.
+export const DAY_MS = 24 * 60 * 60 * 1000
+
+// A stored "YYYY-MM-DD" date and "HH:MM" time, as ms since 1970 (local time).
+export function toTimestamp(date, time) {
+  return new Date(`${date}T${time}`).getTime()
+}
+
 // Calendar date, "YYYY-MM-DD" (local time).
 export function toDateString(date = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`

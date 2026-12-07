@@ -1,9 +1,8 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import FormattedInput from '../form/FormattedInput.vue'
-import { NEW_TASK_FIELDS, NEW_TASK_FIELD_ORDER } from '../../constants/newTaskFields'
-import { isValidIata, isValidStand, STAND_MIN, STAND_MAX } from '../../utils/validation'
-import { missingRequiredField, REQUIRED_FIELD } from '../../db/models'
+import { REQUIRED_FIELD } from '../../db/models'
+import { quickFieldErrors, quickFields } from '../../utils/taskFormChecks'
 
 // Quick fields for a new task: flight number, airport code and stand, in the
 // order set for the task type. One field is required per type (destination for
@@ -17,13 +16,7 @@ const props = defineProps({
   onSubmit: { type: Function, required: true },
 })
 
-const fields = computed(() =>
-  NEW_TASK_FIELD_ORDER[props.type].map((name) => {
-    const field = NEW_TASK_FIELDS[name]
-    const label = typeof field.label === 'string' ? field.label : field.label[props.type]
-    return { ...field, name, label }
-  }),
-)
+const fields = computed(() => quickFields(props.type))
 
 const state = reactive({
   flightNumber: '',
@@ -34,18 +27,7 @@ const state = reactive({
 const requiredField = computed(() => REQUIRED_FIELD[props.type])
 
 function validate(values) {
-  const errors = []
-  const missing = missingRequiredField({ ...values, type: props.type })
-  if (missing) {
-    errors.push({ name: missing, message: 'Required' })
-  }
-  if (!isValidIata(values.airport)) {
-    errors.push({ name: 'airport', message: 'Enter 3 letters' })
-  }
-  if (!isValidStand(values.stand)) {
-    errors.push({ name: 'stand', message: `Enter a stand from ${STAND_MIN} to ${STAND_MAX}` })
-  }
-  return errors
+  return quickFieldErrors(values, props.type)
 }
 
 async function submit(event) {

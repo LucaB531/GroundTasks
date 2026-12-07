@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useTasksStore } from '../stores/tasks'
-import { TASK_TYPE_ICON } from '../constants/taskTypes'
+import { TASK_TYPE_ICON, TASK_TYPE_LABEL } from '../constants/taskTypes'
 import TaskStepControls from '../components/tasks/TaskStepControls.vue'
 import TaskStopwatch from '../components/tasks/TaskStopwatch.vue'
 import TaskStepProgress from '../components/tasks/TaskStepProgress.vue'
@@ -24,12 +24,17 @@ const task = computed(() => tasksStore.tasks.find((t) => t.id === Number(props.i
   <section class="space-y-4">
     <template v-if="task">
       <!-- Small card in three equal parts: type icon, airport, stand ("-" when
-           empty), each value under a small label. -->
+           empty), each under a small label (the type's is Departure or Arrival). -->
       <UCard>
         <div class="grid grid-cols-3 items-center text-center">
-          <!-- justify-self-center: icons are blocks, so text-center doesn't centre them.
-               text-4xl sizes the icon, which is 1em. -->
-          <UIcon :name="TASK_TYPE_ICON[task.type]" class="justify-self-center text-4xl" />
+          <div>
+            <p class="text-sm text-muted">{{ TASK_TYPE_LABEL[task.type] }}</p>
+            <!-- A box as tall as a line of the values beside it (h-10, 40px), with the
+                 icon centred in it, so the labels line up whatever the icon's size. -->
+            <div class="flex h-10 items-center justify-center">
+              <UIcon :name="TASK_TYPE_ICON[task.type]" class="size-8" />
+            </div>
+          </div>
           <div>
             <p class="text-sm text-muted">Airport</p>
             <h3 class="text-4xl">{{ task.airport ?? '-' }}</h3>

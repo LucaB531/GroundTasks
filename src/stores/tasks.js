@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import { TASK_STATUSES } from '../constants/taskStatuses'
 import { addTask, getAllTasks, updateTask as updateStoredTask } from '../db/tasksRepository'
 import { newTask } from '../db/models'
-import { toDateString, toTimeString } from '../utils/dateTime'
+import { TASK_STEPS } from '../constants/taskSteps'
+import { DAY_MS, toDateString, toTimeString, toTimestamp } from '../utils/dateTime'
 import { lastRecordedStep, nextStep } from '../utils/taskProgress'
 
 // All tasks of the current and pending days, kept in step with IndexedDB:
@@ -85,14 +86,42 @@ export const useTasksStore = defineStore('tasks', () => {
     return updateTask(id, { status: TASK_STATUSES.CANCELLED, endedAt: Date.now() })
   }
 
-  // Saves the remarks text; an empty text is stored as null.
-  function saveRemarks(id, text) {
-    return updateTask(id, { remarks: text.trim() || null })
+  // Saves every editable field from the edit form: flight number, airport,
+  // stand, the step times (HH:MM) and remarks. An empty value is stored as
+  // null; the database refuses to empty the required field. Keeps the rest in
+  // step with the times:
+  // - a changed Assigned time moves the stopwatch's start to that minute;
+  // - for a task not cancelled, an "Available again" time completes it (the
+  //   stopwatch stops at that minute, a day later if it's before Assigned,
+  //   i.e. past midnight), and an empty one makes it active again.
+  function editTask(id, values) {
+    const task = findTask(id)
+    const changes = { remarks: values.remarks?.trim() || null }
+    const names = ['flightNumber', 'airport', 'stand', ...TASK_STEPS[task.type].map((step) => step.key)]
+    for (const name of names) changes[name] = values[name] || null
+
+    if (changes.assigned !== task.assigned) {
+      changes.assignedAt = toTimestamp(task.date, changes.assigned)
+    }
+    if (task.status !== TASK_STATUSES.CANCELLED) {
+      if (!changes.available) {
+        changes.status = TASK_STATUSES.ACTIVE
+        changes.endedAt = null
+      } else {
+        changes.status = TASK_STATUSES.COMPLETED
+        if (changes.available !== task.available || !task.endedAt) {
+          const start = toTimestamp(task.date, changes.assigned)
+          const end = toTimestamp(task.date, changes.available)
+          changes.endedAt = end < start ? end + DAY_MS : end
+        }
+      }
+    }
+    return updateTask(id, changes)
   }
 
   function findTask(id) {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, activeTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, saveRemarks }
+  return { tasks, activeTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask }
 })

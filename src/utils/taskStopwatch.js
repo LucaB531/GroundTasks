@@ -1,20 +1,14 @@
 import { TASK_STATUSES } from '../constants/taskStatuses'
+import { DAY_MS, toTimestamp } from './dateTime'
 
 // Time since a task was assigned, for the stopwatch on the task screen.
 // Worked out from the stored times, so it stays right after the app is closed
 // or the phone is locked.
 
-const DAY_MS = 24 * 60 * 60 * 1000
-
-// A stored "YYYY-MM-DD" date and "HH:MM" time, as ms since 1970 (local time).
-function toMs(date, time) {
-  return new Date(`${date}T${time}`).getTime()
-}
-
 // When the stopwatch started: the exact time of assignment, or, for a task
 // created before that was saved, its date and HH:MM time.
 function startMs(task) {
-  return task.assignedAt ?? toMs(task.date, task.assigned)
+  return task.assignedAt ?? toTimestamp(task.date, task.assigned)
 }
 
 // When the stopwatch stopped: null while the task is active. For an older
@@ -25,7 +19,7 @@ function endMs(task, start) {
   if (task.status === TASK_STATUSES.ACTIVE) return null
   if (task.endedAt) return task.endedAt
   if (task.status === TASK_STATUSES.COMPLETED && task.available) {
-    const end = toMs(task.date, task.available)
+    const end = toTimestamp(task.date, task.available)
     return end < start ? end + DAY_MS : end
   }
   return undefined

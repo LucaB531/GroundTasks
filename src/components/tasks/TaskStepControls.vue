@@ -4,7 +4,7 @@ import { useTasksStore } from '../../stores/tasks'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep, nextStep } from '../../utils/taskProgress'
 
-// Buttons beside the timeline:
+// The task's step buttons:
 // - Next step: records the current time for the next step of the flow.
 // - Previous step: clears the time of the last recorded step (never Assigned).
 // - Cancel task: cancels the task, keeping its data.
@@ -24,14 +24,12 @@ const canStepBack = computed(
 </script>
 
 <template>
-  <!-- The full height split into 6 equal rows: Next step takes 3, Previous step 2, Cancel task 1. -->
-  <div class="grid grid-rows-6 gap-4">
+  <div>
     <UButton
       label="Next step"
       variant="soft"
       :disabled="!canAdvance"
       loading-auto
-      class="row-span-3 justify-center"
       @click="tasksStore.advanceStep(task.id)"
     />
     <UButton
@@ -40,7 +38,6 @@ const canStepBack = computed(
       color="neutral"
       :disabled="!canStepBack"
       loading-auto
-      class="row-span-2 justify-center"
       @click="tasksStore.stepBack(task.id)"
     />
     <UButton
@@ -49,7 +46,6 @@ const canStepBack = computed(
       color="error"
       :disabled="!isActive"
       loading-auto
-      class="row-span-1 justify-center"
       @click="tasksStore.cancelTask(task.id)"
     />
   </div>

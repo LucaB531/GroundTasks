@@ -74,14 +74,9 @@ export const useTasksStore = defineStore('tasks', () => {
     return updateTask(id, { status: TASK_STATUSES.CANCELLED })
   }
 
-  // Saves the remarks text; an empty text is stored as null.
-  function saveRemarks(id, text) {
-    return updateTask(id, { remarks: text.trim() || null })
-  }
-
   function findTask(id) {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, activeTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, saveRemarks }
+  return { tasks, activeTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask }
 })

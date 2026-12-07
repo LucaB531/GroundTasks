@@ -1,0 +1,40 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { useTasksStore } from '../../stores/tasks'
+import { TASK_STATUSES } from '../../constants/taskStatuses'
+
+// Small X that cancels the task, after a confirmation. The task's data is
+// kept. Disabled once the task is no longer active.
+const props = defineProps({
+  task: { type: Object, required: true },
+})
+
+const tasksStore = useTasksStore()
+
+const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
+
+// Whether the confirmation is open.
+const confirming = ref(false)
+
+async function confirmCancel() {
+  await tasksStore.cancelTask(props.task.id)
+  confirming.value = false
+}
+</script>
+
+<template>
+  <!-- The X only opens the confirmation; the task is cancelled from there. -->
+  <UModal
+    v-model:open="confirming"
+    title="Cancel this task?"
+    description="Its stopwatch stops and it leaves the active tasks. This can't be undone."
+    :ui="{ footer: 'justify-end' }"
+  >
+    <!-- Icon only; aria-label keeps the name for screen readers. -->
+    <UButton icon="i-lucide-x" aria-label="Cancel task" variant="soft" color="error" :disabled="!isActive" />
+    <template #footer>
+      <UButton label="Keep task" variant="soft" color="neutral" @click="confirming = false" />
+      <UButton label="Cancel task" color="error" loading-auto @click="confirmCancel" />
+    </template>
+  </UModal>
+</template>

@@ -1,10 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { useTasksStore } from '../stores/tasks'
-import { taskName } from '../utils/taskName'
 import { TASK_TYPE_ICON } from '../constants/taskTypes'
 import TaskStepControls from '../components/tasks/TaskStepControls.vue'
 import TaskStopwatch from '../components/tasks/TaskStopwatch.vue'
+import TaskStepProgress from '../components/tasks/TaskStepProgress.vue'
+import TaskNextStepButton from '../components/tasks/TaskNextStepButton.vue'
+import TaskCancelButton from '../components/tasks/TaskCancelButton.vue'
 
 // Placeholder: a single task with its step buttons.
 const props = defineProps({
@@ -21,14 +23,39 @@ const task = computed(() => tasksStore.tasks.find((t) => t.id === Number(props.i
 <template>
   <section class="space-y-4">
     <template v-if="task">
-      <!-- Flex row: icons are blocks by default, which would put the icon on its own line.
-           text-4xl also sizes the icon, which is 1em. -->
-      <h3 class="flex items-center justify-end gap-2 text-4xl">
-        <UIcon :name="TASK_TYPE_ICON[task.type]" />
-        {{ taskName(task) }}
-      </h3>
-      <TaskStopwatch :task="task" />
-      <TaskStepControls :task="task" />
+      <!-- Small card in three equal parts: type icon, airport, stand ("-" when
+           empty), each value under a small label. -->
+      <UCard>
+        <div class="grid grid-cols-3 items-center text-center">
+          <!-- justify-self-center: icons are blocks, so text-center doesn't centre them.
+               text-4xl sizes the icon, which is 1em. -->
+          <UIcon :name="TASK_TYPE_ICON[task.type]" class="justify-self-center text-4xl" />
+          <div>
+            <p class="text-sm text-muted">Airport</p>
+            <h3 class="text-4xl">{{ task.airport ?? '-' }}</h3>
+          </div>
+          <div>
+            <p class="text-sm text-muted">Stand</p>
+            <p class="text-4xl">{{ task.stand ?? '-' }}</p>
+          </div>
+        </div>
+      </UCard>
+      <!-- Main card: everything else. -->
+      <UCard>
+        <div class="space-y-4">
+          <!-- One row: the stopwatch on the left, the small cancel X on the right. -->
+          <div class="flex items-center justify-between">
+            <TaskStopwatch :task="task" />
+            <TaskCancelButton :task="task" />
+          </div>
+          <USeparator />
+          <TaskNextStepButton :task="task" />
+          <USeparator />
+          <TaskStepProgress :task="task" />
+          <USeparator />
+          <TaskStepControls :task="task" />
+        </div>
+      </UCard>
     </template>
   </section>
 </template>

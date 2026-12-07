@@ -1,13 +1,14 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useTasksStore } from '../../stores/tasks'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
-import { lastRecordedStep, nextStep } from '../../utils/taskProgress'
+import { lastRecordedStep } from '../../utils/taskProgress'
+import TaskRemarks from './TaskRemarks.vue'
 
-// The task's step buttons:
-// - Next step: records the current time for the next step of the flow.
+// The task's smaller buttons (Next step is TaskNextStepButton, Cancel task
+// is TaskCancelButton):
 // - Previous step: clears the time of the last recorded step (never Assigned).
-// - Cancel task: cancels the task, keeping its data.
+// - Remarks: opens a popup with the remarks field and its Apply button.
 // A cancelled task can't be changed here. A completed one (Close task
 // recorded) can only go back a step, which makes it active again.
 const props = defineProps({
@@ -16,37 +17,50 @@ const props = defineProps({
 
 const tasksStore = useTasksStore()
 
-const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
-const canAdvance = computed(() => isActive.value && nextStep(props.task) !== null)
 const canStepBack = computed(
   () => props.task.status !== TASK_STATUSES.CANCELLED && lastRecordedStep(props.task)?.key !== 'assigned',
 )
+
+// Whether the remarks popup is open.
+const editingRemarks = ref(false)
 </script>
 
 <template>
-  <div>
-    <UButton
-      label="Next step"
-      variant="soft"
-      :disabled="!canAdvance"
-      loading-auto
-      @click="tasksStore.advanceStep(task.id)"
-    />
-    <UButton
-      label="Previous step"
-      variant="soft"
-      color="neutral"
-      :disabled="!canStepBack"
-      loading-auto
-      @click="tasksStore.stepBack(task.id)"
-    />
-    <UButton
-      label="Cancel task"
-      variant="soft"
-      color="error"
-      :disabled="!isActive"
-      loading-auto
-      @click="tasksStore.cancelTask(task.id)"
-    />
+  <div class="space-y-2">
+    <p class="text-sm text-muted">Actions</p>
+    <!-- Two equal columns; block makes each button fill its column.
+         flex-col puts each button's name under its icon: a left arrow (mirrors
+         Next step's right arrow) and a pen for the remarks. -->
+    <div class="grid grid-cols-2 gap-4">
+      <UButton
+        icon="i-lucide-arrow-left"
+        label="Previous"
+        aria-label="Previous step"
+        variant="soft"
+        color="neutral"
+        size="xl"
+        block
+        class="flex-col"
+        :disabled="!canStepBack"
+        loading-auto
+        @click="tasksStore.stepBack(task.id)"
+      />
+      <!-- Remarks popup; it closes once the remarks are saved. Its content is
+           created each time it opens, so the field starts from the saved text. -->
+      <UModal v-model:open="editingRemarks" title="Remarks">
+        <UButton
+          icon="i-lucide-notebook-pen"
+          label="Remarks"
+          variant="soft"
+          color="neutral"
+          size="xl"
+          block
+          class="flex-col"
+        />
+        <template #body>
+          <TaskRemarks :task="task" @saved="editingRemarks = false" />
+        </template>
+      </UModal>
+    </div>
   </div>
 </template>

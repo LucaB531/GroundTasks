@@ -2,16 +2,11 @@
 import { computed } from 'vue'
 import { useTasksStore } from '../../stores/tasks'
 import { taskName } from '../../utils/taskName'
-import { TASK_TYPES } from '../../constants/taskTypes'
+import { TASK_TYPE_ICON } from '../../constants/taskTypes'
 
 // Main navigation in the sidebar. "Active Tasks" is not a page: it only opens
 // a sub-menu listing every task not yet completed or cancelled.
 const tasksStore = useTasksStore()
-
-const TASK_TYPE_ICON = {
-  [TASK_TYPES.DEPARTURE]: 'i-lucide-plane-takeoff',
-  [TASK_TYPES.ARRIVAL]: 'i-lucide-plane-landing',
-}
 
 const activeTaskItems = computed(() =>
   tasksStore.activeTasks.map((task) => ({

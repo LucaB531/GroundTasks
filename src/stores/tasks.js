@@ -30,6 +30,7 @@ export const useTasksStore = defineStore('tasks', () => {
         status: TASK_STATUSES.ACTIVE,
         date: toDateString(now),
         assigned: toTimeString(now),
+        assignedAt: now.getTime(),
       }),
     )
     tasks.value.push(task)
@@ -45,10 +46,15 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   // Records the current time for a step (taken, onStand, workStart,
-  // workComplete, available). "Available again" also completes the task.
+  // workComplete, available). "Available again" also completes the task and
+  // stops its stopwatch.
   function recordStep(id, stepKey) {
-    const changes = { [stepKey]: toTimeString(new Date()) }
-    if (stepKey === 'available') changes.status = TASK_STATUSES.COMPLETED
+    const now = new Date()
+    const changes = { [stepKey]: toTimeString(now) }
+    if (stepKey === 'available') {
+      changes.status = TASK_STATUSES.COMPLETED
+      changes.endedAt = now.getTime()
+    }
     return updateTask(id, changes)
   }
 
@@ -60,18 +66,23 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   // Clears the time of the last recorded step, going back one step. Assigned
-  // is never cleared. Clearing "Available again" makes the task active again.
+  // is never cleared. Clearing "Available again" makes the task active again,
+  // and its stopwatch runs again.
   function stepBack(id) {
     const step = lastRecordedStep(findTask(id))
     if (!step || step.key === 'assigned') return
     const changes = { [step.key]: null }
-    if (step.key === 'available') changes.status = TASK_STATUSES.ACTIVE
+    if (step.key === 'available') {
+      changes.status = TASK_STATUSES.ACTIVE
+      changes.endedAt = null
+    }
     return updateTask(id, changes)
   }
 
-  // Cancels the task. Its data is kept and it still appears in the report.
+  // Cancels the task and stops its stopwatch. Its data is kept and it still
+  // appears in the report.
   function cancelTask(id) {
-    return updateTask(id, { status: TASK_STATUSES.CANCELLED })
+    return updateTask(id, { status: TASK_STATUSES.CANCELLED, endedAt: Date.now() })
   }
 
   function findTask(id) {

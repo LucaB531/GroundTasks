@@ -24,8 +24,8 @@ const canStepBack = computed(
 </script>
 
 <template>
-  <!-- Previous, Edit and Next with equal space between them and the card edges. -->
-  <div class="flex justify-evenly">
+  <!-- Previous on the left, Edit in the middle, Next on the right. -->
+  <div class="flex justify-between">
     <UButton
       icon="i-lucide-arrow-left"
       aria-label="Previous step"

@@ -4,7 +4,7 @@ import { useTasksStore } from '../../stores/tasks'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep, nextStep } from '../../utils/taskProgress'
 
-// The task card's step buttons, icons only, default Nuxt UI style
+// The task card's step buttons, short text labels (PR, ED, NX), ghost style
 // (cancelling is TaskCancelButton, in the card's header):
 // - Previous step (left arrow): clears the time of the last recorded step
 //   (never Assigned). On a completed task it makes the task active again.
@@ -27,7 +27,7 @@ const canStepBack = computed(
   <!-- Previous on the left, Edit in the middle, Next on the right. -->
   <div class="flex justify-between">
     <UButton
-      icon="i-lucide-arrow-left"
+      label="PR"
       aria-label="Previous step"
       :disabled="!canStepBack"
       variant="ghost"
@@ -35,9 +35,9 @@ const canStepBack = computed(
       @click="tasksStore.stepBack(task.id)"
     />
     <!-- Edit task: placement only for now, it does nothing yet. -->
-    <UButton icon="i-lucide-pencil" aria-label="Edit task" variant="ghost" />
+    <UButton label="ED" aria-label="Edit task" variant="ghost" />
     <UButton
-      icon="i-lucide-arrow-right"
+      label="NX"
       aria-label="Next step"
       :disabled="!canAdvance"
       variant="ghost"

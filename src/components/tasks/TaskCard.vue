@@ -42,17 +42,18 @@ const progress = computed(() => PROGRESS_BY_STEP[lastStep.value.key])
     </template>
 
     <div class="space-y-4">
-      <!-- Stopwatch on the left, last step on the right; px-4 keeps it in from the card border. -->
-      <div class="flex items-center justify-between px-4">
+      <!-- Stopwatch on the left, last step on the right; px-4 keeps it in from the card border, py-2 gives it room above and below. -->
+      <div class="flex items-center justify-between px-4 py-2">
         <TaskStopwatch :task="task" />
         <div class="text-center">
           <p class="text-5xl">{{ task[lastStep.key] }}</p>
-          <p class="text-sm text-muted">{{ lastStep.label }} at</p>
+          <p class="text-base text-muted">{{ lastStep.label }} at</p>
         </div>
       </div>
-      <TaskCardActions :task="task" class="px-2" />
+      <!-- mb-0 overrides space-y-4 to bring the progress bar closer. -->
+      <TaskCardActions :task="task" class="mb-0 px-8" />
       <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
-      <UProgress :model-value="progress" :max="PROGRESS_MAX" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
+      <UProgress :model-value="progress" :max="PROGRESS_MAX" size="lg" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
     </div>
   </UCard>
 </template>

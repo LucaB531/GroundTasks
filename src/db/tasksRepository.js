@@ -24,3 +24,18 @@ export function addTask(task) {
     return stored
   })
 }
+
+// Saves `changes` (some of a task's fields) to the task with this id.
+// Returns the updated task. Refuses a change that would empty the task's
+// required field.
+export function updateTask(id, changes) {
+  return db.transaction('rw', db.tasks, async () => {
+    const current = await db.tasks.get(id)
+    if (!current) throw new Error(`No task with id ${id}`)
+    const updated = { ...current, ...changes }
+    const missing = missingRequiredField(updated)
+    if (missing) throw new Error(`A ${updated.type} task can't be saved without its ${missing}`)
+    await db.tasks.put(updated)
+    return updated
+  })
+}

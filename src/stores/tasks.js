@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { TASK_STATUSES } from '../constants/taskStatuses'
-import { addTask, getAllTasks } from '../db/tasksRepository'
+import { addTask, getAllTasks, updateTask as updateStoredTask } from '../db/tasksRepository'
 import { newTask } from '../db/models'
 import { toDateString, toTimeString } from '../utils/dateTime'
+import { lastRecordedStep, nextStep } from '../utils/taskProgress'
 
 // All tasks of the current and pending days, kept in step with IndexedDB:
 // every action writes through the db/ layer, then updates the list here.
@@ -35,5 +36,52 @@ export const useTasksStore = defineStore('tasks', () => {
     return task
   }
 
-  return { tasks, activeTasks, loadTasks, createTask }
+  // Saves some fields of a task, then replaces it in the list.
+  async function updateTask(id, changes) {
+    const updated = await updateStoredTask(id, changes)
+    const index = tasks.value.findIndex((task) => task.id === id)
+    if (index !== -1) tasks.value[index] = updated
+    return updated
+  }
+
+  // Records the current time for a step (taken, onStand, workStart,
+  // workComplete, available). "Available again" also completes the task.
+  function recordStep(id, stepKey) {
+    const changes = { [stepKey]: toTimeString(new Date()) }
+    if (stepKey === 'available') changes.status = TASK_STATUSES.COMPLETED
+    return updateTask(id, changes)
+  }
+
+  // Records the current time for the step after the last recorded one.
+  // Does nothing once the flow is finished.
+  function advanceStep(id) {
+    const step = nextStep(findTask(id))
+    if (step) return recordStep(id, step.key)
+  }
+
+  // Clears the time of the last recorded step, going back one step. Assigned
+  // is never cleared. Clearing "Available again" makes the task active again.
+  function stepBack(id) {
+    const step = lastRecordedStep(findTask(id))
+    if (!step || step.key === 'assigned') return
+    const changes = { [step.key]: null }
+    if (step.key === 'available') changes.status = TASK_STATUSES.ACTIVE
+    return updateTask(id, changes)
+  }
+
+  // Cancels the task. Its data is kept and it still appears in the report.
+  function cancelTask(id) {
+    return updateTask(id, { status: TASK_STATUSES.CANCELLED })
+  }
+
+  // Saves the remarks text; an empty text is stored as null.
+  function saveRemarks(id, text) {
+    return updateTask(id, { remarks: text.trim() || null })
+  }
+
+  function findTask(id) {
+    return tasks.value.find((task) => task.id === id)
+  }
+
+  return { tasks, activeTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, saveRemarks }
 })

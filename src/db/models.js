@@ -26,6 +26,13 @@ export const TASK_FIELDS = Object.freeze({
   airport: { type: 'string', format: 'IATA, 3 letters', nullable: true, requiredFor: [TASK_TYPES.DEPARTURE], validate: isValidIata },
   stand: { type: 'string', format: '100–999', nullable: true, requiredFor: [TASK_TYPES.ARRIVAL], validate: isValidStand },
   assigned: { type: 'string', format: 'HH:MM' }, // time of assignment, local time
+  // Step times, local time, recorded by the step buttons (see constants/taskSteps.js).
+  taken: { type: 'string', format: 'HH:MM', nullable: true }, // departures only
+  onStand: { type: 'string', format: 'HH:MM', nullable: true },
+  workStart: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload start
+  workComplete: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload complete
+  available: { type: 'string', format: 'HH:MM', nullable: true }, // available again; also completes the task
+  remarks: { type: 'string', nullable: true },
 })
 
 // Indexes on more than one field.

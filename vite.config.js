@@ -13,6 +13,8 @@ export default defineConfig({
     ui({
       // Dark mode only: the `dark` class is set on <html> in index.html.
       colorMode: false,
+      // Single page, no vue-router: links are plain anchors.
+      router: false,
       ui: {
         colors: {
           primary: 'green',

@@ -15,6 +15,14 @@ export const useTasksStore = defineStore('tasks', () => {
   // Tasks still in progress (neither completed nor cancelled).
   const activeTasks = computed(() => tasks.value.filter((task) => task.status === TASK_STATUSES.ACTIVE))
 
+  // Every task, for the list: active ones first, then completed and cancelled
+  // ones; within each group, the most recently assigned first.
+  const sortedTasks = computed(() => {
+    const assignedMs = (task) => task.assignedAt ?? toTimestamp(task.date, task.assigned)
+    const isActive = (task) => task.status === TASK_STATUSES.ACTIVE
+    return [...tasks.value].sort((a, b) => isActive(b) - isActive(a) || assignedMs(b) - assignedMs(a))
+  })
+
   // Reads every stored task. Called once when the app starts.
   async function loadTasks() {
     tasks.value = await getAllTasks()
@@ -123,5 +131,5 @@ export const useTasksStore = defineStore('tasks', () => {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, activeTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask }
+  return { tasks, activeTasks, sortedTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask }
 })

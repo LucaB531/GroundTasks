@@ -4,7 +4,7 @@ import { useTasksStore } from '../../stores/tasks'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep, nextStep } from '../../utils/taskProgress'
 
-// The task card's step buttons, short text labels (PR, ED, NX), ghost style
+// The task card's step buttons, short text labels (PR, ED, NX), ghost style in the neutral color
 // (cancelling is TaskCancelButton, in the card's header):
 // - Previous step (left arrow): clears the time of the last recorded step
 //   (never Assigned). On a completed task it makes the task active again.
@@ -27,20 +27,22 @@ const canStepBack = computed(
   <!-- Previous on the left, Edit in the middle, Next on the right. -->
   <div class="flex justify-between">
     <UButton
-      label="PR"
+      label="S1"
       aria-label="Previous step"
       :disabled="!canStepBack"
       variant="ghost"
+      color="neutral"
       loading-auto
       @click="tasksStore.stepBack(task.id)"
     />
     <!-- Edit task: placement only for now, it does nothing yet. -->
-    <UButton label="ED" aria-label="Edit task" variant="ghost" />
+    <UButton label="S2" aria-label="Edit task" variant="ghost" color="neutral" />
     <UButton
-      label="NX"
+      label="S3"
       aria-label="Next step"
       :disabled="!canAdvance"
       variant="ghost"
+      color="neutral"
       loading-auto
       @click="tasksStore.advanceStep(task.id)"
     />

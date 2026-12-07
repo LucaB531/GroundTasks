@@ -31,8 +31,8 @@ const progress = computed(() => PROGRESS_BY_STEP[lastStep.value.key])
   <UCard>
     <template #header>
       <div class="flex items-center justify-between">
-        <!-- Stand, plane icon and airport code side by side, three sizes up from the body text. -->
-        <div class="flex items-center gap-4 text-2xl">
+        <!-- Stand, plane icon and airport code side by side, four sizes up from the body text. -->
+        <div class="flex items-center gap-4 text-3xl">
           <p>{{ task.stand ?? '-' }}</p>
           <UIcon :name="TASK_TYPE_ICON[task.type]" />
           <p>{{ task.airport ?? '-' }}</p>

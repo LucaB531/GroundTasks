@@ -6,15 +6,16 @@ import TaskStopwatch from './TaskStopwatch.vue'
 import TaskCancelButton from './TaskCancelButton.vue'
 import TaskCardActions from './TaskCardActions.vue'
 import TaskDetailsButton from './TaskDetailsButton.vue'
+import TaskStepIcons from './TaskStepIcons.vue'
 
 // One task on the list, as a Nuxt UI card.
 // - Header: the stand, the task type's plane icon and the airport code ("-"
 //   when empty) on the left, the icon opening a popup to edit those two; the
 //   cancel X on the right.
 // - Body: the stopwatch on the left and the last recorded step's time on the
-//   right ("Assigned at" below it for a new task). Then a progress bar running
-//   to the card's side and bottom edges, one step further with each recorded
-//   step.
+//   right ("Assigned at" below it for a new task). Then a row of step icons
+//   (TaskStepIcons) and a progress bar running to the card's side and bottom
+//   edges, one step further with each recorded step.
 // - Footer, only while the task is active: Previous step, Remarks and Next
 //   step (TaskCardActions).
 const props = defineProps({
@@ -62,6 +63,8 @@ const cardUi = { header: 'border-b-2 border-red-500' }
           <p class="text-base text-muted">{{ lastStep.label }} at</p>
         </div>
       </div>
+      <!-- Step icons over the bar's five sections: same edge-to-edge width as the bar, so each icon sits over its section; mb-1.5 overrides space-y-4 to sit them just above the bar. -->
+      <TaskStepIcons :task="task" :progress="progress" class="-mx-4 mb-1.5 sm:-mx-6" />
       <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
       <UProgress :model-value="progress" :max="PROGRESS_MAX" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
     </div>

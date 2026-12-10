@@ -1,48 +1,51 @@
 <script setup>
 import { computed } from 'vue'
 import { useTasksStore } from '../../stores/tasks'
-import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep, nextStep } from '../../utils/taskProgress'
+import TaskRemarksButton from './TaskRemarksButton.vue'
 
-// The task card's step buttons, short text labels (PR, ED, NX), ghost style in the neutral color
-// (cancelling is TaskCancelButton, in the card's header):
-// - Previous step (left arrow): clears the time of the last recorded step
-//   (never Assigned). On a completed task it makes the task active again.
-// - Next step (right arrow): records the current time for the next step.
-// A cancelled task can't be changed. aria-labels keep the names for screen readers.
+// The task card's footer, shown only while the task is active: three equal
+// buttons on one row, each an icon with a small label under it.
+// - Previous step (left): clears the time of the last recorded step (never
+//   Assigned, so it's disabled on a new task).
+// - Remarks (middle): opens the remarks popup (TaskRemarksButton).
+// - Next step (right): records the current time for the next step; its label
+//   names that step, e.g. "On stand". "Task complete" completes the task,
+//   which hides the footer.
 const props = defineProps({
   task: { type: Object, required: true },
 })
 
 const tasksStore = useTasksStore()
 
-const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
-const canAdvance = computed(() => isActive.value && nextStep(props.task) !== null)
-const canStepBack = computed(
-  () => props.task.status !== TASK_STATUSES.CANCELLED && lastRecordedStep(props.task)?.key !== 'assigned',
-)
+const upcoming = computed(() => nextStep(props.task))
+const canStepBack = computed(() => lastRecordedStep(props.task)?.key !== 'assigned')
+
+// Icon above the label, centered, filling its third of the row.
+const buttonUi = { base: 'w-full flex-col justify-center gap-1', label: 'text-xs' }
 </script>
 
 <template>
-  <!-- Previous on the left, Edit in the middle, Next on the right. -->
-  <div class="flex justify-between">
+  <div class="grid grid-cols-3 gap-2">
     <UButton
-      label="S1"
-      aria-label="Previous step"
+      icon="i-lucide-undo-2"
+      label="Previous step"
       :disabled="!canStepBack"
       variant="ghost"
       color="neutral"
+      :ui="buttonUi"
       loading-auto
       @click="tasksStore.stepBack(task.id)"
     />
-    <!-- Edit task: placement only for now, it does nothing yet. -->
-    <UButton label="S2" aria-label="Edit task" variant="ghost" color="neutral" />
+    <TaskRemarksButton :task="task" :ui="buttonUi" />
     <UButton
-      label="S3"
-      aria-label="Next step"
-      :disabled="!canAdvance"
+      icon="i-lucide-arrow-right"
+      :label="upcoming?.label"
+      :aria-label="upcoming && `Next step: ${upcoming.label}`"
+      :disabled="!upcoming"
       variant="ghost"
       color="neutral"
+      :ui="buttonUi"
       loading-auto
       @click="tasksStore.advanceStep(task.id)"
     />

@@ -12,7 +12,7 @@ function startMs(task) {
 }
 
 // When the stopwatch stopped: null while the task is active. For an older
-// task without endedAt, a completed one uses its HH:MM "Available again" time
+// task without endedAt, a completed one uses its HH:MM "Task complete" time
 // (a day later if that's before the assignment, i.e. past midnight); a
 // cancelled one has no end time, so undefined.
 function endMs(task, start) {

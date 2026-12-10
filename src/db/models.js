@@ -35,7 +35,7 @@ export const TASK_FIELDS = Object.freeze({
   onStand: { type: 'string', format: 'HH:MM', nullable: true },
   workStart: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload start
   workComplete: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload complete
-  available: { type: 'string', format: 'HH:MM', nullable: true }, // available again; also completes the task
+  available: { type: 'string', format: 'HH:MM', nullable: true }, // task complete; also completes the task
   remarks: { type: 'string', nullable: true },
 })
 

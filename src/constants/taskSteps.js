@@ -6,17 +6,17 @@ import { TASK_TYPES } from './taskTypes'
 export const TASK_STEPS = Object.freeze({
   [TASK_TYPES.DEPARTURE]: [
     { key: 'assigned', label: 'Assigned' },
-    { key: 'taken', label: 'Taken' },
+    { key: 'taken', label: 'En route' },
     { key: 'onStand', label: 'On stand' },
     { key: 'workStart', label: 'Load start' },
     { key: 'workComplete', label: 'Load complete' },
-    { key: 'available', label: 'Available again' },
+    { key: 'available', label: 'Task complete' },
   ],
   [TASK_TYPES.ARRIVAL]: [
     { key: 'assigned', label: 'Assigned' },
     { key: 'onStand', label: 'On stand' },
     { key: 'workStart', label: 'Unload start' },
     { key: 'workComplete', label: 'Unload complete' },
-    { key: 'available', label: 'Available again' },
+    { key: 'available', label: 'Task complete' },
   ],
 })

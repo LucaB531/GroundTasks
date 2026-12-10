@@ -28,11 +28,11 @@ Today these tasks aren't tracked at all. The app's goal is to **add and update t
 | Stand | 3-digit number, 100–999 |
 | Bags | Number from the bingo sheet |
 | Assigned | Time, by button tap |
-| Taken | Time, by button tap |
+| En route | Time, by button tap |
 | On stand | Time, by button tap |
 | Load start | Time, by button tap |
 | Load complete | Time, by button tap |
-| Available again | Time, by button tap (usually when the empty trolley is back at the origin belt) |
+| Task complete | Time, by button tap (usually when the empty trolley is back at the origin belt) |
 | Remarks | Free text |
 
 ### Arrival
@@ -48,7 +48,7 @@ Today these tasks aren't tracked at all. The app's goal is to **add and update t
 | On stand | Time, by button tap. This also counts as "taken" for arrivals |
 | Unload start | Time, by button tap |
 | Unload complete | Time, by button tap |
-| Available again | Time, by button tap |
+| Task complete | Time, by button tap |
 | Remarks | Free text |
 
 Arrival at the belt is not tracked, because it's already recorded by an internal company system.
@@ -77,8 +77,8 @@ Arrival at the belt is not tracked, because it's already recorded by an internal
   Text is converted to uppercase automatically, and the IATA field is limited to 3 letters. Voice and text fill the same fields and can be mixed.
 
 ### 4.2 Step tracking
-- **Departure flow:** Assigned → Taken → On stand → Load start → Load complete → Available again
-- **Arrival flow:** Assigned → On stand → Unload start → Unload complete → Available again
+- **Departure flow:** Assigned → En route → On stand → Load start → Load complete → Task complete
+- **Arrival flow:** Assigned → On stand → Unload start → Unload complete → Task complete
 - Each step is **one big button that records the current time**.
 - The app guides you through the steps in order, showing the next one.
 - You can **skip** a missed step and fill it in later.
@@ -88,7 +88,7 @@ Arrival at the belt is not tracked, because it's already recorded by an internal
 ### 4.3 Running two tasks at once
 - Up to **two tasks can be active** at the same time.
 - You switch between them manually.
-- Marking **"Available again"** frees you to activate another task.
+- Marking **"Task complete"** frees you to activate another task.
 
 ### 4.4 Task management
 - On the main screen, a task created by mistake or withdrawn by the supervisor is **cancelled**. Its data is kept.
@@ -100,7 +100,7 @@ Arrival at the belt is not tracked, because it's already recorded by an internal
 - Contents:
   - a header with the date and totals (number of departures and arrivals)
   - a departures table and an arrivals table with all fields
-  - each task's **total time** (Assigned → Available again)
+  - each task's **total time** (Assigned → Task complete)
   - remarks
   - cancelled tasks, marked as cancelled
 - File name: `GroundTasks_YYYY-MM-DD.pdf`.

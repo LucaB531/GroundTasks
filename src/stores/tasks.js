@@ -59,7 +59,7 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   // Records the current time for a step (taken, onStand, workStart,
-  // workComplete, available). "Available again" also completes the task and
+  // workComplete, available). "Task complete" also completes the task and
   // stops its stopwatch.
   function recordStep(id, stepKey) {
     const now = new Date()
@@ -79,7 +79,7 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   // Clears the time of the last recorded step, going back one step. Assigned
-  // is never cleared. Clearing "Available again" makes the task active again,
+  // is never cleared. Clearing "Task complete" makes the task active again,
   // and its stopwatch runs again.
   function stepBack(id) {
     const step = lastRecordedStep(findTask(id))
@@ -103,7 +103,7 @@ export const useTasksStore = defineStore('tasks', () => {
   // null; the database refuses to empty the required field. Keeps the rest in
   // step with the times:
   // - a changed Assigned time moves the stopwatch's start to that minute;
-  // - for a task not cancelled, an "Available again" time completes it (the
+  // - for a task not cancelled, an "Task complete" time completes it (the
   //   stopwatch stops at that minute, a day later if it's before Assigned,
   //   i.e. past midnight), and an empty one makes it active again.
   function editTask(id, values) {
@@ -137,9 +137,15 @@ export const useTasksStore = defineStore('tasks', () => {
     return updateTask(id, { airport: airport || null, stand: stand || null })
   }
 
+  // Saves the remarks from the card's footer popup; empty ones are stored as
+  // null.
+  function editRemarks(id, remarks) {
+    return updateTask(id, { remarks: remarks?.trim() || null })
+  }
+
   function findTask(id) {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, activeTasks, sortedTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask, editDetails }
+  return { tasks, activeTasks, sortedTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask, editDetails, editRemarks }
 })

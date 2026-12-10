@@ -18,6 +18,7 @@ declare module 'vue' {
     TaskCardActions: typeof import('./src/components/tasks/TaskCardActions.vue')['default']
     TaskDetailsButton: typeof import('./src/components/tasks/TaskDetailsButton.vue')['default']
     TaskList: typeof import('./src/components/tasks/TaskList.vue')['default']
+    TaskRemarksButton: typeof import('./src/components/tasks/TaskRemarksButton.vue')['default']
     TaskStopwatch: typeof import('./src/components/tasks/TaskStopwatch.vue')['default']
     UApp: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UButton: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
@@ -30,5 +31,6 @@ declare module 'vue' {
     UModal: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Modal.vue')['default']
     UProgress: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Progress.vue')['default']
     UTabs: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Tabs.vue')['default']
+    UTextarea: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Textarea.vue')['default']
   }
 }

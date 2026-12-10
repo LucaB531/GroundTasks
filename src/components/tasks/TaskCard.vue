@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import TaskStopwatch from './TaskStopwatch.vue'
-import TaskCardActions from './TaskCardActions.vue'
 import TaskCancelButton from './TaskCancelButton.vue'
+import TaskCardActions from './TaskCardActions.vue'
 import TaskDetailsButton from './TaskDetailsButton.vue'
 
 // One task on the list, as a Nuxt UI card.
@@ -12,35 +12,34 @@ import TaskDetailsButton from './TaskDetailsButton.vue'
 //   when empty) on the left, the icon opening a popup to edit those two; the
 //   cancel X on the right.
 // - Body: the stopwatch on the left and the last recorded step's time on the
-//   right ("Assigned at" below it for a new task); under them, Previous on the
-//   left, Edit in the middle and Next on the right, sitting in from the card
-//   border. Then a progress bar running to the card's side and bottom
-//   edges, from 0 to 3 by phase of the last recorded step. No footer.
+//   right ("Assigned at" below it for a new task). Then a progress bar running
+//   to the card's side and bottom edges, one step further with each recorded
+//   step.
+// - Footer, only while the task is active: Previous step, Remarks and Next
+//   step (TaskCardActions).
 const props = defineProps({
   task: { type: Object, required: true },
 })
 
 const lastStep = computed(() => lastRecordedStep(props.task))
-// The progress bar always runs 0 to 3, by phase rather than by step, so both
-// task types fill it the same way: 0 Assigned, 1 on the way or on stand,
-// 2 working (started or complete), 3 Available again (task complete).
-const PROGRESS_MAX = 3
-const PROGRESS_BY_STEP = { assigned: 0, taken: 1, onStand: 1, workStart: 2, workComplete: 2, available: 3 }
+// The progress bar runs 0 to 5 for both task types, by the last recorded
+// step: empty at Assigned, then En route 1, On stand 2, Load/Unload start 3,
+// Load/Unload complete 4, full at Task complete 5. An arrival has no En route,
+// so its On stand goes straight from 0 to 2.
+const PROGRESS_MAX = 5
+const PROGRESS_BY_STEP = { assigned: 0, taken: 1, onStand: 2, workStart: 3, workComplete: 4, available: 5 }
 const progress = computed(() => PROGRESS_BY_STEP[lastStep.value.key])
 
-// The bar's fill: violet while the task is active, green once complete, amber
-// once cancelled.
-const PROGRESS_FILL = {
-  [TASK_STATUSES.ACTIVE]: 'bg-violet-700',
-  [TASK_STATUSES.COMPLETED]: 'bg-green-600',
-  [TASK_STATUSES.CANCELLED]: 'bg-amber-300',
-}
-const progressUi = computed(() => ({ indicator: PROGRESS_FILL[props.task.status] }))
+const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
+
+// A 2px red line under the header only; the line above the footer keeps Nuxt
+// UI's default.
+const cardUi = { header: 'border-b-2 border-red-500' }
 </script>
 
 <template>
-  <!-- Titillium Web on the whole card, after the reference broadcast graphic; divide-y-2 and divide-red-500 make the line under the header 2px and red (replacing Nuxt UI's 1px divide-default). -->
-  <UCard class="font-['Titillium_Web'] divide-y-2 divide-red-500">
+  <!-- Titillium Web on the whole card, after the reference broadcast graphic. -->
+  <UCard class="font-['Titillium_Web']" :ui="cardUi">
     <template #header>
       <div class="flex items-center justify-between">
         <!-- Stand, plane icon and airport code side by side, four sizes up from the body text; stand and icon one size smaller than the airport code. -->
@@ -63,10 +62,12 @@ const progressUi = computed(() => ({ indicator: PROGRESS_FILL[props.task.status]
           <p class="text-base text-muted">{{ lastStep.label }} at</p>
         </div>
       </div>
-      <!-- mb-0 overrides space-y-4 to bring the progress bar closer. -->
-      <TaskCardActions :task="task" class="mb-0 px-8" />
       <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
-      <UProgress :model-value="progress" :max="PROGRESS_MAX" :ui="progressUi" size="lg" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
+      <UProgress :model-value="progress" :max="PROGRESS_MAX" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
     </div>
+
+    <template v-if="isActive" #footer>
+      <TaskCardActions :task="task" />
+    </template>
   </UCard>
 </template>

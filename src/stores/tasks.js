@@ -131,9 +131,15 @@ export const useTasksStore = defineStore('tasks', () => {
     return updateTask(id, changes)
   }
 
+  // Saves the airport code and stand from the card's header popup. An empty
+  // value is stored as null; the database refuses to empty the required field.
+  function editDetails(id, { airport, stand }) {
+    return updateTask(id, { airport: airport || null, stand: stand || null })
+  }
+
   function findTask(id) {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, activeTasks, sortedTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask }
+  return { tasks, activeTasks, sortedTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask, editDetails }
 })

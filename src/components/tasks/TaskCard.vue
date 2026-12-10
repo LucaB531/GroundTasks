@@ -1,19 +1,20 @@
 <script setup>
 import { computed } from 'vue'
-import { TASK_TYPE_ICON } from '../../constants/taskTypes'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import TaskStopwatch from './TaskStopwatch.vue'
 import TaskCardActions from './TaskCardActions.vue'
 import TaskCancelButton from './TaskCancelButton.vue'
+import TaskDetailsButton from './TaskDetailsButton.vue'
 
 // One task on the list, as a Nuxt UI card.
 // - Header: the stand, the task type's plane icon and the airport code ("-"
-//   when empty) on the left; the cancel X on the right.
+//   when empty) on the left, the icon opening a popup to edit those two; the
+//   cancel X on the right.
 // - Body: the stopwatch on the left and the last recorded step's time on the
 //   right ("Assigned at" below it for a new task); under them, Previous on the
-//   left, Edit in the middle and Next on the right; both rows sit in from the
-//   card border. Then a progress bar running to the card's side and bottom
+//   left, Edit in the middle and Next on the right, sitting in from the card
+//   border. Then a progress bar running to the card's side and bottom
 //   edges, from 0 to 3 by phase of the last recorded step. No footer.
 const props = defineProps({
   task: { type: Object, required: true },
@@ -38,14 +39,15 @@ const progressUi = computed(() => ({ indicator: PROGRESS_FILL[props.task.status]
 </script>
 
 <template>
-  <!-- Titillium Web on the whole card, after the reference broadcast graphic. -->
-  <UCard class="font-['Titillium_Web']">
+  <!-- Titillium Web on the whole card, after the reference broadcast graphic; divide-y-2 and divide-red-500 make the line under the header 2px and red (replacing Nuxt UI's 1px divide-default). -->
+  <UCard class="font-['Titillium_Web'] divide-y-2 divide-red-500">
     <template #header>
       <div class="flex items-center justify-between">
-        <!-- Stand, plane icon and airport code side by side, four sizes up from the body text. -->
-        <div class="flex items-center gap-4 text-3xl">
-          <p class="font-bold">{{ task.stand ?? '-' }}</p>
-          <UIcon :name="TASK_TYPE_ICON[task.type]" />
+        <!-- Stand, plane icon and airport code side by side, four sizes up from the body text; stand and icon one size smaller than the airport code. -->
+        <div class="flex items-center gap-4 self-stretch text-3xl">
+          <!-- Stand on a darker block, like the position number in the reference: the negative margins cancel the header's padding (p-4 sm:px-6), so the block reaches the card's top, left and bottom edges of the header. -->
+          <p class="-my-4 -ml-4 flex items-center self-stretch bg-neutral-950 px-4 text-2xl font-bold sm:-ml-6 sm:px-6">{{ task.stand ?? '-' }}</p>
+          <TaskDetailsButton :task="task" />
           <p class="font-bold">{{ task.airport ?? '-' }}</p>
         </div>
         <TaskCancelButton :task="task" />
@@ -57,7 +59,7 @@ const progressUi = computed(() => ({ indicator: PROGRESS_FILL[props.task.status]
       <div class="flex items-center justify-between py-2">
         <TaskStopwatch :task="task" />
         <div class="text-center">
-          <p class="text-5xl">{{ task[lastStep.key] }}</p>
+          <p class="text-4xl">{{ task[lastStep.key] }}</p>
           <p class="text-base text-muted">{{ lastStep.label }} at</p>
         </div>
       </div>

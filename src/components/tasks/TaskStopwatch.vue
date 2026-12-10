@@ -21,5 +21,5 @@ const isComplete = computed(() => props.task.status === TASK_STATUSES.COMPLETED)
 </script>
 
 <template>
-  <p v-if="elapsed !== null" class="text-[2.75rem] leading-none font-bold tabular-nums" :class="{ 'text-green-600': isComplete }">{{ formatStopwatch(elapsed) }}</p>
+  <p v-if="elapsed !== null" class="text-5xl leading-none font-bold tabular-nums" :class="{ 'text-green-600': isComplete }">{{ formatStopwatch(elapsed) }}</p>
 </template>

@@ -16,6 +16,7 @@ declare module 'vue' {
     TaskCancelButton: typeof import('./src/components/tasks/TaskCancelButton.vue')['default']
     TaskCard: typeof import('./src/components/tasks/TaskCard.vue')['default']
     TaskCardActions: typeof import('./src/components/tasks/TaskCardActions.vue')['default']
+    TaskDetailsButton: typeof import('./src/components/tasks/TaskDetailsButton.vue')['default']
     TaskList: typeof import('./src/components/tasks/TaskList.vue')['default']
     TaskStopwatch: typeof import('./src/components/tasks/TaskStopwatch.vue')['default']
     UApp: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']

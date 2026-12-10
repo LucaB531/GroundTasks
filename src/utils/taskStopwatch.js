@@ -35,13 +35,15 @@ export function stopwatchMs(task, now) {
   return Math.max(0, (end ?? now.getTime()) - start)
 }
 
-// "MM:SS" under an hour, e.g. 47:23; "H:MM:SS" from then on, e.g. 1:05:09.
+// "MM:SS.t" under an hour, e.g. 47:23.4; "H:MM:SS.t" from then on, e.g.
+// 1:05:09.8. The tenths are cut off, not rounded, like a real stopwatch.
 export function formatStopwatch(ms) {
   const totalSeconds = Math.floor(ms / 1000)
   const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor(totalSeconds / 60) % 60
   const seconds = totalSeconds % 60
+  const tenths = Math.floor(ms / 100) % 10
   const pad = (n) => String(n).padStart(2, '0')
-  const minutesAndSeconds = `${pad(minutes)}:${pad(seconds)}`
+  const minutesAndSeconds = `${pad(minutes)}:${pad(seconds)}.${tenths}`
   return hours > 0 ? `${hours}:${minutesAndSeconds}` : minutesAndSeconds
 }

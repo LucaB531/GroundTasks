@@ -53,8 +53,8 @@ const progressUi = computed(() => ({ indicator: PROGRESS_FILL[props.task.status]
     </template>
 
     <div class="space-y-4">
-      <!-- Stopwatch on the left, last step on the right; px-4 keeps it in from the card border, py-2 gives it room above and below. -->
-      <div class="flex items-center justify-between px-4 py-2">
+      <!-- Stopwatch on the left, last step on the right, out to the card body's padding so the hour format fits on a phone; py-2 gives it room above and below. -->
+      <div class="flex items-center justify-between py-2">
         <TaskStopwatch :task="task" />
         <div class="text-center">
           <p class="text-5xl">{{ task[lastStep.key] }}</p>

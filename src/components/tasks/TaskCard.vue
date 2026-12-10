@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { TASK_TYPE_ICON } from '../../constants/taskTypes'
+import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import TaskStopwatch from './TaskStopwatch.vue'
 import TaskCardActions from './TaskCardActions.vue'
@@ -25,17 +26,27 @@ const lastStep = computed(() => lastRecordedStep(props.task))
 const PROGRESS_MAX = 3
 const PROGRESS_BY_STEP = { assigned: 0, taken: 1, onStand: 1, workStart: 2, workComplete: 2, available: 3 }
 const progress = computed(() => PROGRESS_BY_STEP[lastStep.value.key])
+
+// The bar's fill: violet while the task is active, green once complete, amber
+// once cancelled.
+const PROGRESS_FILL = {
+  [TASK_STATUSES.ACTIVE]: 'bg-violet-700',
+  [TASK_STATUSES.COMPLETED]: 'bg-green-600',
+  [TASK_STATUSES.CANCELLED]: 'bg-amber-300',
+}
+const progressUi = computed(() => ({ indicator: PROGRESS_FILL[props.task.status] }))
 </script>
 
 <template>
-  <UCard>
+  <!-- Titillium Web on the whole card, after the reference broadcast graphic. -->
+  <UCard class="font-['Titillium_Web']">
     <template #header>
       <div class="flex items-center justify-between">
         <!-- Stand, plane icon and airport code side by side, four sizes up from the body text. -->
         <div class="flex items-center gap-4 text-3xl">
-          <p>{{ task.stand ?? '-' }}</p>
+          <p class="font-bold">{{ task.stand ?? '-' }}</p>
           <UIcon :name="TASK_TYPE_ICON[task.type]" />
-          <p>{{ task.airport ?? '-' }}</p>
+          <p class="font-bold">{{ task.airport ?? '-' }}</p>
         </div>
         <TaskCancelButton :task="task" />
       </div>
@@ -53,7 +64,7 @@ const progress = computed(() => PROGRESS_BY_STEP[lastStep.value.key])
       <!-- mb-0 overrides space-y-4 to bring the progress bar closer. -->
       <TaskCardActions :task="task" class="mb-0 px-8" />
       <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
-      <UProgress :model-value="progress" :max="PROGRESS_MAX" size="lg" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
+      <UProgress :model-value="progress" :max="PROGRESS_MAX" :ui="progressUi" size="lg" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
     </div>
   </UCard>
 </template>

@@ -18,7 +18,7 @@ export default defineConfig({
       ui: {
         colors: {
           primary: 'green',
-          neutral: 'slate',
+          neutral: 'neutral',
         },
       },
       // Bundle the icons used in the source, so they work offline on the apron.
@@ -30,6 +30,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['logo.svg', 'apple-touch-icon.png'],
       manifest: pwaManifest,
+      // Pre-cache the font files too, so the font shows on the first offline start.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+      },
     }),
   ],
 })

@@ -27,6 +27,7 @@ shade, and nothing else:
 | green | `green-600` | `text-green-600`, `bg-green-600`, `border-green-600` |
 | yellow | `yellow-300` | `text-yellow-300`, `bg-yellow-300`, `border-yellow-300` |
 | purple | `purple-600` | `text-purple-600`, `bg-purple-600`, `border-purple-600` |
+| blue | `blue-800` | `text-blue-800`, `bg-blue-800`, `border-blue-800` |
 
 Names follow what you ask for, not Tailwind's names: "orange" is Tailwind's
 `amber`. Tailwind's own `orange` is not used.

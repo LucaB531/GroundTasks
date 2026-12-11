@@ -37,22 +37,23 @@ const progress = computed(() => steps.value.indexOf(lastStep.value))
 const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
 
 // The bar's fill and the reached step icons, from COLORS.md: purple
-// (purple-600) while the task is active, green (green-600) once it's complete.
-// A cancelled task keeps the plain neutral colors.
+// (purple-600) while the task is active, green (green-600) once it's complete,
+// yellow (yellow-300) once it's cancelled.
 const PROGRESS_COLOR = {
   [TASK_STATUSES.ACTIVE]: { bar: 'bg-purple-600', icon: 'text-purple-600' },
   [TASK_STATUSES.COMPLETED]: { bar: 'bg-green-600', icon: 'text-green-600' },
+  [TASK_STATUSES.CANCELLED]: { bar: 'bg-yellow-300', icon: 'text-yellow-300' },
 }
 const progressColor = computed(() => PROGRESS_COLOR[props.task.status])
 const progressUi = computed(() => ({ indicator: progressColor.value?.bar }))
 
 // Header: py-2 instead of Nuxt UI's p-4 makes it shorter (the side padding
-// stays); a 3px line under it, orange (amber-500) for a departure and teal
-// (teal-500) for an arrival, from COLORS.md. The line above the footer keeps
+// stays); a 3px line under it, orange (amber-500) for a departure and blue
+// (blue-800) for an arrival, from COLORS.md. The line above the footer keeps
 // its default 1px.
 const HEADER_LINE = {
   [TASK_TYPES.DEPARTURE]: 'border-amber-500',
-  [TASK_TYPES.ARRIVAL]: 'border-teal-500',
+  [TASK_TYPES.ARRIVAL]: 'border-blue-800',
 }
 const cardUi = computed(() => ({ header: `border-b-3 py-2 ${HEADER_LINE[props.task.type]}` }))
 </script>
@@ -74,12 +75,12 @@ const cardUi = computed(() => ({ header: `border-b-3 py-2 ${HEADER_LINE[props.ta
     </template>
 
     <div class="space-y-4">
-      <!-- Stopwatch on the left, last step on the right, out to the card body's padding so the hour format fits on a phone; py-2 gives it room above and below. -->
-      <div class="flex items-center justify-between py-2">
+      <!-- Stopwatch on the left, last step on the right, out to the card body's padding so the hour format fits on a phone; py-2 gives it room above and below; gap-3 keeps at least 12px between the two when the last step's label wraps. -->
+      <div class="flex items-center justify-between gap-3 py-2">
         <TaskStopwatch :task="task" />
         <div class="text-center">
           <p class="text-4xl">{{ task[lastStep.key] }}</p>
-          <p class="text-base text-muted">{{ lastStep.label }} at</p>
+          <p class="text-xs text-muted">{{ lastStep.label }} at</p>
         </div>
       </div>
       <!-- Step icons over the bar's five sections: same edge-to-edge width as the bar, so each icon sits over its section; mb-1.5 overrides space-y-4 to sit them just above the bar. -->

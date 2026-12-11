@@ -31,10 +31,10 @@ async function confirmCancel() {
     :ui="{ footer: 'justify-end' }"
   >
     <!-- Icon only; aria-label keeps the name for screen readers. -->
-    <UButton icon="i-lucide-x" aria-label="Cancel task" color="error" variant="soft" class="rounded-full" :disabled="!isActive" />
+    <UButton icon="i-lucide-x" aria-label="Cancel task" color="neutral" variant="soft" class="rounded-full" :disabled="!isActive" />
     <template #footer>
       <UButton label="Keep task" variant="soft" color="neutral" @click="confirming = false" />
-      <UButton label="Cancel task" color="error" loading-auto @click="confirmCancel" />
+      <UButton label="Cancel task" color="neutral" loading-auto @click="confirmCancel" />
     </template>
   </UModal>
 </template>

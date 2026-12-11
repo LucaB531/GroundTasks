@@ -9,7 +9,7 @@ import { TASK_STEPS } from '../../constants/taskSteps'
 //   (luggage), Load complete (package with a check), Task complete (flag).
 // - Arrival: On stand, Unload start, Unload complete (same icons as the
 //   departure's), On belt (baggage claim), Task complete (flag).
-// Steps reached so far are green, like the bar's fill; the others dimmed.
+// Steps reached so far are bright, the others dimmed.
 const props = defineProps({
   task: { type: Object, required: true },
   // The bar's value: the last recorded step's place in the flow.
@@ -40,7 +40,7 @@ const icons = computed(() =>
   <!-- One column per step, so each icon sits over its section of the bar. -->
   <div class="grid" :style="{ gridTemplateColumns: `repeat(${icons.length}, minmax(0, 1fr))` }">
     <div v-for="step in icons" :key="step.key" class="flex justify-center">
-      <UIcon :name="step.icon" class="size-4" :class="step.reached ? 'text-primary' : 'text-dimmed'" />
+      <UIcon :name="step.icon" class="size-4" :class="step.reached ? 'text-highlighted' : 'text-dimmed'" />
     </div>
   </div>
 </template>

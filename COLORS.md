@@ -1,0 +1,37 @@
+# Color rules
+
+GroundTasks is plain black, white and grey by default. Color is added only
+through the palette below, so the same name always means the same color
+everywhere in the app.
+
+## Base
+
+- Every Nuxt UI color role (`primary`, `secondary`, `success`, `info`,
+  `warning`, `error`, `neutral`) is set to Tailwind's `neutral` in
+  `vite.config.js`. Nuxt UI components are therefore black, white and grey
+  unless a rule below says otherwise.
+- Greys come from Nuxt UI's neutral tokens (`text-default`, `text-muted`,
+  `text-dimmed`, `text-highlighted`, `bg-default`, `border-default`…) or from
+  Tailwind's `neutral-*` shades. They are not counted as colors.
+
+## Palette
+
+When asked to "color something <name>", use exactly this Tailwind color and
+shade, and nothing else:
+
+| Name | Tailwind color | Example classes |
+|---|---|---|
+| red | `red-500` | `text-red-500`, `bg-red-500`, `border-red-500` |
+
+To add a color, add a row here first, then use it in the app.
+
+## Rules
+
+1. Only colors listed in the palette are used. A color that isn't listed is
+   added to the palette (with its exact shade) before it's used.
+2. One name, one shade: "red" is always `red-500`, never `red-400` or
+   `red-600`.
+3. Use the same shade for text, backgrounds, borders and icons.
+4. Don't add colors through Nuxt UI's color roles (`color="error"`,
+   `text-primary`…); those all map to neutral. Use the palette's Tailwind
+   classes instead.

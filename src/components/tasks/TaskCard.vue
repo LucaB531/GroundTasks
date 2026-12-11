@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
-import { TASK_TYPES } from '../../constants/taskTypes'
 import { TASK_STEPS } from '../../constants/taskSteps'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import TaskStopwatch from './TaskStopwatch.vue'
@@ -36,13 +35,9 @@ const progress = computed(() => steps.value.indexOf(lastStep.value))
 
 const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
 
-// A 2px line under the header only, red for a departure and teal for an
-// arrival; the line above the footer keeps Nuxt UI's default.
-const HEADER_LINE = {
-  [TASK_TYPES.DEPARTURE]: 'border-red-500',
-  [TASK_TYPES.ARRIVAL]: 'border-teal-500',
-}
-const cardUi = computed(() => ({ header: `border-b-2 ${HEADER_LINE[props.task.type]}` }))
+// A 2px line under the header only, in Nuxt UI's default border color; the
+// line above the footer keeps its default 1px.
+const cardUi = { header: 'border-b-2' }
 </script>
 
 <template>

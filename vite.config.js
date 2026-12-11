@@ -15,9 +15,16 @@ export default defineConfig({
       colorMode: false,
       // Single page, no vue-router: links are plain anchors.
       router: false,
+      // Plain black, white and grey: every color role is Tailwind's neutral.
+      // Colors are added back only by the rules in COLORS.md.
       ui: {
         colors: {
-          primary: 'green',
+          primary: 'neutral',
+          secondary: 'neutral',
+          success: 'neutral',
+          info: 'neutral',
+          warning: 'neutral',
+          error: 'neutral',
           neutral: 'neutral',
         },
       },

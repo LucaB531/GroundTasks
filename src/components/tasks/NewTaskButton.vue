@@ -21,11 +21,11 @@ const tabs = [TASK_TYPES.ARRIVAL, TASK_TYPES.DEPARTURE].map((type) => ({
 }))
 const type = ref(TASK_TYPES.ARRIVAL)
 
-// The selected tab's color, from COLORS.md: blue (blue-800) for Arrival,
+// The selected tab's color, from COLORS.md: teal (teal-500) for Arrival,
 // orange (amber-500) for Departure, like the card's header line. It replaces
 // the primary color of the sliding highlight and of the focus outline.
 const TAB_COLOR = {
-  [TASK_TYPES.ARRIVAL]: { indicator: 'bg-blue-800', trigger: 'outline-blue-800/25' },
+  [TASK_TYPES.ARRIVAL]: { indicator: 'bg-teal-500', trigger: 'outline-teal-500/25' },
   [TASK_TYPES.DEPARTURE]: { indicator: 'bg-amber-500', trigger: 'outline-amber-500/25' },
 }
 const tabsUi = computed(() => TAB_COLOR[type.value])

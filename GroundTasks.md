@@ -57,7 +57,7 @@ Today these tasks aren't tracked at all. The app's goal is to **add and update t
 - **Status:** active, completed or cancelled.
 - A **cancelled** task keeps all the data already entered and still appears in the report.
 - A task belongs to the **date it was assigned**, even if it finishes after midnight.
-- Times are **local time, HH:MM, 24-hour, no seconds**.
+- Times are **local time, HH:MM:SS, 24-hour**. Tasks saved before the seconds were added keep HH:MM times.
 - Every field can be left empty and filled or edited later, except one per type, required to save the task: the **destination** for a departure and the **stand** for an arrival.
 
 ## 4. Features (v1)

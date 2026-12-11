@@ -1,6 +1,7 @@
 import { TASK_TYPES } from './taskTypes'
 
-// Ordered step flows. Each step stores an HH:MM time under its `key`.
+// Ordered step flows. Each step stores an HH:MM:SS time under its `key`
+// (HH:MM on tasks saved before the seconds were added).
 // `label` is the step's name, shown on the card (the Next step button, the
 // "… at" line under the last time) and in the spec. Assigned is set when the
 // task is created.

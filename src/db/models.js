@@ -25,20 +25,21 @@ export const TASK_FIELDS = Object.freeze({
   // Destination for a departure, origin for an arrival.
   airport: { type: 'string', format: 'IATA, 3 letters', nullable: true, requiredFor: [TASK_TYPES.DEPARTURE], validate: isValidIata },
   stand: { type: 'string', format: '100–999', nullable: true, requiredFor: [TASK_TYPES.ARRIVAL], validate: isValidStand },
-  assigned: { type: 'string', format: 'HH:MM' }, // time of assignment, local time
+  assigned: { type: 'string', format: 'HH:MM:SS' }, // time of assignment, local time
   // Exact times, for the stopwatch on the task card. Tasks created before
   // these fields existed have them null (see utils/taskStopwatch.js).
   assignedAt: { type: 'number', format: 'ms since 1970 (Date.now())', nullable: true }, // time of assignment
   endedAt: { type: 'number', format: 'ms since 1970 (Date.now())', nullable: true }, // closed or cancelled; null while active
   // Step times, local time, recorded by the card's Next step button (see
-  // constants/taskSteps.js).
-  taken: { type: 'string', format: 'HH:MM', nullable: true }, // departures only
-  onStand: { type: 'string', format: 'HH:MM', nullable: true },
-  workStart: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload start
-  workComplete: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload complete
+  // constants/taskSteps.js). Tasks saved before the seconds were added have
+  // HH:MM times.
+  taken: { type: 'string', format: 'HH:MM:SS', nullable: true }, // departures only
+  onStand: { type: 'string', format: 'HH:MM:SS', nullable: true },
+  workStart: { type: 'string', format: 'HH:MM:SS', nullable: true }, // load or unload start
+  workComplete: { type: 'string', format: 'HH:MM:SS', nullable: true }, // load or unload complete
   // Arrivals only. Tasks created before this field existed don't have it.
-  onBelt: { type: 'string', format: 'HH:MM', nullable: true },
-  available: { type: 'string', format: 'HH:MM', nullable: true }, // task complete; also completes the task
+  onBelt: { type: 'string', format: 'HH:MM:SS', nullable: true },
+  available: { type: 'string', format: 'HH:MM:SS', nullable: true }, // task complete; also completes the task
   remarks: { type: 'string', nullable: true },
 })
 

@@ -1,10 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { TASK_TYPES } from '../../constants/taskTypes'
 import { TASK_STEPS } from '../../constants/taskSteps'
 import { lastRecordedStep } from '../../utils/taskProgress'
-import { toTimeString } from '../../utils/dateTime'
+import { SPLIT_MS } from '../../utils/taskStopwatch'
 import TaskStopwatch from './TaskStopwatch.vue'
 import TaskCancelButton from './TaskCancelButton.vue'
 import TaskCardActions from './TaskCardActions.vue'
@@ -16,8 +16,7 @@ import TaskCardSummary from './TaskCardSummary.vue'
 // - Header: the stand, the task type's plane icon and the airport code ("-"
 //   when empty) on the left, the icon opening a popup to edit those two; the
 //   cancel X on the right while the task is active. A completed or cancelled
-//   task shows a chevron there instead, which opens and closes the body, and
-//   the time the task ended next to it while the body is closed.
+//   task shows a chevron there instead, which opens and closes the body.
 // - Body (always open while active; closed at first once finished): the stopwatch on the left and the last recorded step's time on the
 //   right ("Assigned at" below it for a new task). Then a row of step icons
 //   (TaskStepIcons) and a progress bar running to the card's side and bottom
@@ -44,13 +43,23 @@ const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
 // Whether a finished task's body is open. Closed every time the list loads
 // (not saved), and ignored while the task is active.
 const expanded = ref(false)
-const bodyOpen = computed(() => isActive.value || expanded.value)
 
-// When the task ended, "HH:MM": completed or cancelled. Tasks from before
-// endedAt existed fall back to the last step's time.
-const endTime = computed(() =>
-  props.task.endedAt ? toTimeString(new Date(props.task.endedAt)) : props.task[lastStep.value.key],
+// Pressing Task complete keeps the body open for SPLIT_MS, while the
+// stopwatch shows the task's total time, then closes it.
+const closingSoon = ref(false)
+let closeTimer = null
+watch(
+  () => props.task.status,
+  (status, previousStatus) => {
+    if (previousStatus !== TASK_STATUSES.ACTIVE || status !== TASK_STATUSES.COMPLETED) return
+    closingSoon.value = true
+    clearTimeout(closeTimer)
+    closeTimer = setTimeout(() => (closingSoon.value = false), SPLIT_MS)
+  },
 )
+onBeforeUnmount(() => clearTimeout(closeTimer))
+
+const bodyOpen = computed(() => isActive.value || expanded.value || closingSoon.value)
 
 // The bar's fill and the reached step icons, from COLORS.md: purple
 // (purple-600) while the task is active, green (green-600) once it's complete,
@@ -64,12 +73,12 @@ const progressColor = computed(() => PROGRESS_COLOR[props.task.status])
 const progressUi = computed(() => ({ indicator: progressColor.value?.bar }))
 
 // Header: py-2 instead of Nuxt UI's p-4 makes it shorter (the side padding
-// stays); a 3px line under it, orange (amber-500) for a departure and blue
-// (blue-800) for an arrival, from COLORS.md. The line above the footer keeps
+// stays); a 3px line under it, orange (amber-500) for a departure and teal
+// (teal-500) for an arrival, from COLORS.md. The line above the footer keeps
 // its default 1px.
 const HEADER_LINE = {
   [TASK_TYPES.DEPARTURE]: 'border-amber-500',
-  [TASK_TYPES.ARRIVAL]: 'border-blue-800',
+  [TASK_TYPES.ARRIVAL]: 'border-teal-500',
 }
 // The body's padding moves inside the collapsible part, so a closed body
 // takes no space at all.
@@ -92,20 +101,17 @@ const cardUi = computed(() => ({
           <p class="font-bold">{{ task.airport ?? '-' }}</p>
         </div>
         <TaskCancelButton v-if="isActive" :task="task" />
-        <div v-else class="flex items-center gap-3">
-          <!-- The time the task ended, only while the body is closed. -->
-          <p v-if="!expanded" class="text-2xl">{{ endTime }}</p>
-          <!-- Opens and closes the body; round like the X, in the plain neutral colors. -->
-          <UButton
-            :icon="expanded ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-            :aria-label="expanded ? 'Hide details' : 'Show details'"
-            :aria-expanded="expanded"
-            color="neutral"
-            variant="soft"
-            class="rounded-full"
-            @click="expanded = !expanded"
-          />
-        </div>
+        <!-- Opens and closes the body; round like the X, in the plain neutral colors. -->
+        <UButton
+          v-else
+          :icon="expanded ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+          :aria-label="expanded ? 'Hide details' : 'Show details'"
+          :aria-expanded="expanded"
+          color="neutral"
+          variant="soft"
+          class="rounded-full"
+          @click="expanded = !expanded"
+        />
       </div>
     </template>
 
@@ -117,7 +123,8 @@ const cardUi = computed(() => ({
           <div class="flex items-center justify-between gap-3 py-2">
             <TaskStopwatch :task="task" />
             <div class="text-center">
-              <p class="text-4xl">{{ task[lastStep.key] }}</p>
+              <!-- HH:MM:SS at text-2xl: the largest size that still fits beside an hour-long stopwatch on a phone; tabular-nums keeps the digits evenly wide. -->
+              <p class="text-2xl tabular-nums">{{ task[lastStep.key] }}</p>
               <p class="text-xs text-muted">{{ lastStep.label }} at</p>
             </div>
           </div>

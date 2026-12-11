@@ -9,8 +9,10 @@ const props = defineProps({
   task: { type: Object, required: true },
 })
 
+// HH:MM only: the seconds don't fit the two columns on a phone (the card
+// shows them on the last step's time).
 const stepTimes = computed(() =>
-  TASK_STEPS[props.task.type].map((step) => ({ ...step, time: props.task[step.key] ?? '-' })),
+  TASK_STEPS[props.task.type].map((step) => ({ ...step, time: props.task[step.key]?.slice(0, 5) ?? '-' })),
 )
 </script>
 

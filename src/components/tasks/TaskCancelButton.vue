@@ -1,17 +1,14 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useTasksStore } from '../../stores/tasks'
-import { TASK_STATUSES } from '../../constants/taskStatuses'
 
 // X that cancels the task, after a confirmation. The task's data is kept.
-// Disabled once the task is no longer active.
+// Shown only while the task is active (TaskCard puts a chevron there after).
 const props = defineProps({
   task: { type: Object, required: true },
 })
 
 const tasksStore = useTasksStore()
-
-const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
 
 // Whether the confirmation is open.
 const confirming = ref(false)
@@ -30,14 +27,13 @@ async function confirmCancel() {
     description="Its stopwatch stops and it leaves the active tasks. This can't be undone."
     :ui="{ footer: 'justify-end' }"
   >
-    <!-- Icon only; aria-label keeps the name for screen readers. Soft red from COLORS.md (red-500): the classes replace the neutral color in each state, disabled included. -->
+    <!-- Icon only; aria-label keeps the name for screen readers. Soft red from COLORS.md (red-500): the classes replace the neutral color in each state. -->
     <UButton
       icon="i-lucide-x"
       aria-label="Cancel task"
       color="neutral"
       variant="soft"
-      class="rounded-full bg-red-500/10 text-red-500 outline-red-500/25 hover:bg-red-500/15 active:bg-red-500/15 disabled:bg-red-500/10"
-      :disabled="!isActive"
+      class="rounded-full bg-red-500/10 text-red-500 outline-red-500/25 hover:bg-red-500/15 active:bg-red-500/15"
     />
     <template #footer>
       <UButton label="Keep task" variant="soft" color="neutral" @click="confirming = false" />

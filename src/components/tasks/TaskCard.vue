@@ -1,25 +1,30 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { TASK_TYPES } from '../../constants/taskTypes'
 import { TASK_STEPS } from '../../constants/taskSteps'
 import { lastRecordedStep } from '../../utils/taskProgress'
+import { toTimeString } from '../../utils/dateTime'
 import TaskStopwatch from './TaskStopwatch.vue'
 import TaskCancelButton from './TaskCancelButton.vue'
 import TaskCardActions from './TaskCardActions.vue'
 import TaskDetailsButton from './TaskDetailsButton.vue'
 import TaskStepIcons from './TaskStepIcons.vue'
+import TaskCardSummary from './TaskCardSummary.vue'
 
 // One task on the list, as a Nuxt UI card.
 // - Header: the stand, the task type's plane icon and the airport code ("-"
 //   when empty) on the left, the icon opening a popup to edit those two; the
-//   cancel X on the right.
-// - Body: the stopwatch on the left and the last recorded step's time on the
+//   cancel X on the right while the task is active. A completed or cancelled
+//   task shows a chevron there instead, which opens and closes the body, and
+//   the time the task ended next to it while the body is closed.
+// - Body (always open while active; closed at first once finished): the stopwatch on the left and the last recorded step's time on the
 //   right ("Assigned at" below it for a new task). Then a row of step icons
 //   (TaskStepIcons) and a progress bar running to the card's side and bottom
 //   edges, one step further with each recorded step.
-// - Footer, only while the task is active: Previous step, Remarks and Next
-//   step (TaskCardActions).
+// - Footer: Previous step, Remarks and Next step (TaskCardActions) while the
+//   task is active; once it's finished, every step's time and the remarks
+//   (TaskCardSummary), opening and closing with the body.
 const props = defineProps({
   task: { type: Object, required: true },
 })
@@ -35,6 +40,17 @@ const progressMax = computed(() => steps.value.length - 1)
 const progress = computed(() => steps.value.indexOf(lastStep.value))
 
 const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
+
+// Whether a finished task's body is open. Closed every time the list loads
+// (not saved), and ignored while the task is active.
+const expanded = ref(false)
+const bodyOpen = computed(() => isActive.value || expanded.value)
+
+// When the task ended, "HH:MM": completed or cancelled. Tasks from before
+// endedAt existed fall back to the last step's time.
+const endTime = computed(() =>
+  props.task.endedAt ? toTimeString(new Date(props.task.endedAt)) : props.task[lastStep.value.key],
+)
 
 // The bar's fill and the reached step icons, from COLORS.md: purple
 // (purple-600) while the task is active, green (green-600) once it's complete,
@@ -55,7 +71,12 @@ const HEADER_LINE = {
   [TASK_TYPES.DEPARTURE]: 'border-amber-500',
   [TASK_TYPES.ARRIVAL]: 'border-blue-800',
 }
-const cardUi = computed(() => ({ header: `border-b-3 py-2 ${HEADER_LINE[props.task.type]}` }))
+// The body's padding moves inside the collapsible part, so a closed body
+// takes no space at all.
+const cardUi = computed(() => ({
+  header: `border-b-3 py-2 ${HEADER_LINE[props.task.type]}`,
+  body: 'p-0 sm:p-0',
+}))
 </script>
 
 <template>
@@ -70,24 +91,47 @@ const cardUi = computed(() => ({ header: `border-b-3 py-2 ${HEADER_LINE[props.ta
           <TaskDetailsButton :task="task" />
           <p class="font-bold">{{ task.airport ?? '-' }}</p>
         </div>
-        <TaskCancelButton :task="task" />
+        <TaskCancelButton v-if="isActive" :task="task" />
+        <div v-else class="flex items-center gap-3">
+          <!-- The time the task ended, only while the body is closed. -->
+          <p v-if="!expanded" class="text-2xl">{{ endTime }}</p>
+          <!-- Opens and closes the body; round like the X, in the plain neutral colors. -->
+          <UButton
+            :icon="expanded ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+            :aria-label="expanded ? 'Hide details' : 'Show details'"
+            :aria-expanded="expanded"
+            color="neutral"
+            variant="soft"
+            class="rounded-full"
+            @click="expanded = !expanded"
+          />
+        </div>
       </div>
     </template>
 
-    <div class="space-y-4">
-      <!-- Stopwatch on the left, last step on the right, out to the card body's padding so the hour format fits on a phone; py-2 gives it room above and below; gap-3 keeps at least 12px between the two when the last step's label wraps. -->
-      <div class="flex items-center justify-between gap-3 py-2">
-        <TaskStopwatch :task="task" />
-        <div class="text-center">
-          <p class="text-4xl">{{ task[lastStep.key] }}</p>
-          <p class="text-xs text-muted">{{ lastStep.label }} at</p>
+    <!-- Nuxt UI's collapsible slides the body open and closed; the padding is here instead of on the card body (p-4 sm:p-6). -->
+    <UCollapsible :open="bodyOpen">
+      <template #content>
+        <div class="space-y-4 p-4 sm:p-6">
+          <!-- Stopwatch on the left, last step on the right, out to the card body's padding so the hour format fits on a phone; py-2 gives it room above and below; gap-3 keeps at least 12px between the two when the last step's label wraps. -->
+          <div class="flex items-center justify-between gap-3 py-2">
+            <TaskStopwatch :task="task" />
+            <div class="text-center">
+              <p class="text-4xl">{{ task[lastStep.key] }}</p>
+              <p class="text-xs text-muted">{{ lastStep.label }} at</p>
+            </div>
+          </div>
+          <!-- Step icons over the bar's five sections: same edge-to-edge width as the bar, so each icon sits over its section; mb-1.5 overrides space-y-4 to sit them just above the bar. -->
+          <TaskStepIcons :task="task" :progress="progress" :reached-class="progressColor?.icon" class="-mx-4 mb-1.5 sm:-mx-6" />
+          <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
+          <UProgress :model-value="progress" :max="progressMax" :ui="progressUi" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
         </div>
-      </div>
-      <!-- Step icons over the bar's five sections: same edge-to-edge width as the bar, so each icon sits over its section; mb-1.5 overrides space-y-4 to sit them just above the bar. -->
-      <TaskStepIcons :task="task" :progress="progress" :reached-class="progressColor?.icon" class="-mx-4 mb-1.5 sm:-mx-6" />
-      <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
-      <UProgress :model-value="progress" :max="progressMax" :ui="progressUi" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
-    </div>
+        <!-- A finished task's footer, inside the collapsible part so it opens and closes with the body; the line and padding match the card footer's (border-default, p-4 sm:px-6). -->
+        <div v-if="!isActive" class="border-t border-default p-4 sm:px-6">
+          <TaskCardSummary :task="task" />
+        </div>
+      </template>
+    </UCollapsible>
 
     <template v-if="isActive" #footer>
       <TaskCardActions :task="task" />

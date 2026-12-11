@@ -24,13 +24,12 @@ shade, and nothing else:
 | red | `red-500` | `text-red-500`, `bg-red-500`, `border-red-500` |
 | orange | `amber-500` | `text-amber-500`, `bg-amber-500`, `border-amber-500` |
 | teal | `teal-500` | `text-teal-500`, `bg-teal-500`, `border-teal-500` |
-| green | `lime-500` | `text-lime-500`, `bg-lime-500`, `border-lime-500` |
+| green | `green-600` | `text-green-600`, `bg-green-600`, `border-green-600` |
 | yellow | `yellow-300` | `text-yellow-300`, `bg-yellow-300`, `border-yellow-300` |
 | purple | `purple-600` | `text-purple-600`, `bg-purple-600`, `border-purple-600` |
 
 Names follow what you ask for, not Tailwind's names: "orange" is Tailwind's
-`amber`, and "green" is Tailwind's `lime`. Tailwind's own `orange` and
-`green` are not used.
+`amber`. Tailwind's own `orange` is not used.
 
 To add a color, add a row here first, then use it in the app.
 

@@ -30,8 +30,15 @@ async function confirmCancel() {
     description="Its stopwatch stops and it leaves the active tasks. This can't be undone."
     :ui="{ footer: 'justify-end' }"
   >
-    <!-- Icon only; aria-label keeps the name for screen readers. -->
-    <UButton icon="i-lucide-x" aria-label="Cancel task" color="neutral" variant="soft" class="rounded-full" :disabled="!isActive" />
+    <!-- Icon only; aria-label keeps the name for screen readers. Soft red from COLORS.md (red-500): the classes replace the neutral color in each state, disabled included. -->
+    <UButton
+      icon="i-lucide-x"
+      aria-label="Cancel task"
+      color="neutral"
+      variant="soft"
+      class="rounded-full bg-red-500/10 text-red-500 outline-red-500/25 hover:bg-red-500/15 active:bg-red-500/15 disabled:bg-red-500/10"
+      :disabled="!isActive"
+    />
     <template #footer>
       <UButton label="Keep task" variant="soft" color="neutral" @click="confirming = false" />
       <UButton label="Cancel task" color="neutral" loading-auto @click="confirmCancel" />

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
+import { TASK_TYPES } from '../../constants/taskTypes'
 import { TASK_STEPS } from '../../constants/taskSteps'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import TaskStopwatch from './TaskStopwatch.vue'
@@ -35,9 +36,25 @@ const progress = computed(() => steps.value.indexOf(lastStep.value))
 
 const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
 
-// A 2px line under the header only, in Nuxt UI's default border color; the
-// line above the footer keeps its default 1px.
-const cardUi = { header: 'border-b-2' }
+// The bar's fill and the reached step icons, from COLORS.md: purple
+// (purple-600) while the task is active, green (green-600) once it's complete.
+// A cancelled task keeps the plain neutral colors.
+const PROGRESS_COLOR = {
+  [TASK_STATUSES.ACTIVE]: { bar: 'bg-purple-600', icon: 'text-purple-600' },
+  [TASK_STATUSES.COMPLETED]: { bar: 'bg-green-600', icon: 'text-green-600' },
+}
+const progressColor = computed(() => PROGRESS_COLOR[props.task.status])
+const progressUi = computed(() => ({ indicator: progressColor.value?.bar }))
+
+// Header: py-2 instead of Nuxt UI's p-4 makes it shorter (the side padding
+// stays); a 3px line under it, orange (amber-500) for a departure and teal
+// (teal-500) for an arrival, from COLORS.md. The line above the footer keeps
+// its default 1px.
+const HEADER_LINE = {
+  [TASK_TYPES.DEPARTURE]: 'border-amber-500',
+  [TASK_TYPES.ARRIVAL]: 'border-teal-500',
+}
+const cardUi = computed(() => ({ header: `border-b-3 py-2 ${HEADER_LINE[props.task.type]}` }))
 </script>
 
 <template>
@@ -45,10 +62,10 @@ const cardUi = { header: 'border-b-2' }
   <UCard class="font-['Titillium_Web']" :ui="cardUi">
     <template #header>
       <div class="flex items-center justify-between">
-        <!-- Stand, plane icon and airport code side by side, four sizes up from the body text; stand and icon one size smaller than the airport code. -->
+        <!-- Stand, plane icon and airport code side by side, four sizes up from the body text; stand and airport code the same size, icon one size smaller. -->
         <div class="flex items-center gap-4 self-stretch text-3xl">
-          <!-- Stand on a darker block, like the position number in the reference: the negative margins cancel the header's padding (p-4 sm:px-6), so the block reaches the card's top, left and bottom edges of the header. -->
-          <p class="-my-4 -ml-4 flex items-center self-stretch bg-neutral-950 px-4 text-2xl font-bold sm:-ml-6 sm:px-6">{{ task.stand ?? '-' }}</p>
+          <!-- Stand on a darker block, like the position number in the reference: the negative margins cancel the header's padding (py-2, px-4 sm:px-6), so the block reaches the card's top, left and bottom edges of the header. -->
+          <p class="-my-2 -ml-4 flex items-center self-stretch bg-neutral-950 px-4 font-bold sm:-ml-6 sm:px-6">{{ task.stand ?? '-' }}</p>
           <TaskDetailsButton :task="task" />
           <p class="font-bold">{{ task.airport ?? '-' }}</p>
         </div>
@@ -66,9 +83,9 @@ const cardUi = { header: 'border-b-2' }
         </div>
       </div>
       <!-- Step icons over the bar's five sections: same edge-to-edge width as the bar, so each icon sits over its section; mb-1.5 overrides space-y-4 to sit them just above the bar. -->
-      <TaskStepIcons :task="task" :progress="progress" class="-mx-4 mb-1.5 sm:-mx-6" />
+      <TaskStepIcons :task="task" :progress="progress" :reached-class="progressColor?.icon" class="-mx-4 mb-1.5 sm:-mx-6" />
       <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
-      <UProgress :model-value="progress" :max="progressMax" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
+      <UProgress :model-value="progress" :max="progressMax" :ui="progressUi" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
     </div>
 
     <template v-if="isActive" #footer>

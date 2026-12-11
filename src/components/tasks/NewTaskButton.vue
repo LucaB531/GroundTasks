@@ -50,8 +50,14 @@ function reset() {
 
 <template>
   <UModal v-model:open="open" title="New task" @after:leave="reset">
-    <!-- Round, icon only; aria-label keeps the name for screen readers. -->
-    <UButton icon="i-lucide-plus" aria-label="New task" class="rounded-full" />
+    <!-- Round, icon only, two sizes up from the default; aria-label keeps the name for screen readers. Soft green from COLORS.md (green-600): the classes replace the primary color in each state of the soft variant. -->
+    <UButton
+      icon="i-lucide-plus"
+      aria-label="New task"
+      variant="soft"
+      size="xl"
+      class="rounded-full bg-green-600/10 text-green-600 outline-green-600/25 hover:bg-green-600/15 active:bg-green-600/15"
+    />
     <template #body>
       <!-- Tabs only switch the type: the fields below are shared, so there's no tab content. -->
       <UTabs v-model="type" :items="tabs" :content="false" class="mb-4" />

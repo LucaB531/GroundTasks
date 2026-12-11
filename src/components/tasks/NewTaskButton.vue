@@ -7,9 +7,8 @@ import { REQUIRED_FIELD } from '../../db/models'
 import { quickFieldErrors, quickFields } from '../../utils/taskFormChecks'
 
 // Round + button that opens a popup to create a task: tabs for Arrival and
-// Departure, then the airport code and stand. The same rules as before apply:
-// an arrival needs its stand, a departure its destination, and both fields
-// are checked for format. Create adds the task and closes the popup.
+// Departure, then the airport code and stand. An arrival needs its stand, a
+// departure its destination, and both fields are checked for format. Create adds the task and closes the popup.
 const tasksStore = useTasksStore()
 
 // Whether the popup is open.

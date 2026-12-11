@@ -9,13 +9,9 @@ export const TASK_TYPE_LABEL = Object.freeze({
   [TASK_TYPES.ARRIVAL]: 'Arrival',
 })
 
-// Icon of each type (sidebar, task screen): a plane taking off or landing.
+// Icon of each type (card header, new task tabs): a plane taking off or
+// landing.
 export const TASK_TYPE_ICON = Object.freeze({
   [TASK_TYPES.DEPARTURE]: 'i-lucide-plane-takeoff',
   [TASK_TYPES.ARRIVAL]: 'i-lucide-plane-landing',
-})
-
-export const TASK_ID_PREFIX = Object.freeze({
-  [TASK_TYPES.DEPARTURE]: 'DEP',
-  [TASK_TYPES.ARRIVAL]: 'ARR',
 })

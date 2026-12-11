@@ -3,17 +3,13 @@ import { computed, ref } from 'vue'
 import { TASK_STATUSES } from '../constants/taskStatuses'
 import { addTask, getAllTasks, updateTask as updateStoredTask } from '../db/tasksRepository'
 import { newTask } from '../db/models'
-import { TASK_STEPS } from '../constants/taskSteps'
-import { DAY_MS, toDateString, toTimeString, toTimestamp } from '../utils/dateTime'
+import { toDateString, toTimeString, toTimestamp } from '../utils/dateTime'
 import { lastRecordedStep, nextStep } from '../utils/taskProgress'
 
 // All tasks of the current and pending days, kept in step with IndexedDB:
 // every action writes through the db/ layer, then updates the list here.
 export const useTasksStore = defineStore('tasks', () => {
   const tasks = ref([])
-
-  // Tasks still in progress (neither completed nor cancelled).
-  const activeTasks = computed(() => tasks.value.filter((task) => task.status === TASK_STATUSES.ACTIVE))
 
   // Every task, for the list: active ones first, in the order they were
   // assigned (a new task goes at the bottom of them); then completed and
@@ -32,8 +28,8 @@ export const useTasksStore = defineStore('tasks', () => {
     tasks.value = await getAllTasks()
   }
 
-  // Creates an active task assigned now. `details` holds the form fields
-  // (flightNumber, airport, stand); newTask stores an empty one as null.
+  // Creates an active task assigned now. `details` holds the new task popup's
+  // fields (airport, stand); newTask stores an empty one as null.
   async function createTask(type, details) {
     const now = new Date()
     const task = await addTask(
@@ -98,39 +94,6 @@ export const useTasksStore = defineStore('tasks', () => {
     return updateTask(id, { status: TASK_STATUSES.CANCELLED, endedAt: Date.now() })
   }
 
-  // Saves every editable field from the edit form: flight number, airport,
-  // stand, the step times (HH:MM) and remarks. An empty value is stored as
-  // null; the database refuses to empty the required field. Keeps the rest in
-  // step with the times:
-  // - a changed Assigned time moves the stopwatch's start to that minute;
-  // - for a task not cancelled, an "Task complete" time completes it (the
-  //   stopwatch stops at that minute, a day later if it's before Assigned,
-  //   i.e. past midnight), and an empty one makes it active again.
-  function editTask(id, values) {
-    const task = findTask(id)
-    const changes = { remarks: values.remarks?.trim() || null }
-    const names = ['flightNumber', 'airport', 'stand', ...TASK_STEPS[task.type].map((step) => step.key)]
-    for (const name of names) changes[name] = values[name] || null
-
-    if (changes.assigned !== task.assigned) {
-      changes.assignedAt = toTimestamp(task.date, changes.assigned)
-    }
-    if (task.status !== TASK_STATUSES.CANCELLED) {
-      if (!changes.available) {
-        changes.status = TASK_STATUSES.ACTIVE
-        changes.endedAt = null
-      } else {
-        changes.status = TASK_STATUSES.COMPLETED
-        if (changes.available !== task.available || !task.endedAt) {
-          const start = toTimestamp(task.date, changes.assigned)
-          const end = toTimestamp(task.date, changes.available)
-          changes.endedAt = end < start ? end + DAY_MS : end
-        }
-      }
-    }
-    return updateTask(id, changes)
-  }
-
   // Saves the airport code and stand from the card's header popup. An empty
   // value is stored as null; the database refuses to empty the required field.
   function editDetails(id, { airport, stand }) {
@@ -147,5 +110,5 @@ export const useTasksStore = defineStore('tasks', () => {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, activeTasks, sortedTasks, loadTasks, createTask, recordStep, advanceStep, stepBack, cancelTask, editTask, editDetails, editRemarks }
+  return { tasks, sortedTasks, loadTasks, createTask, advanceStep, stepBack, cancelTask, editDetails, editRemarks }
 })

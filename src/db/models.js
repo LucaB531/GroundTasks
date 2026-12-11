@@ -26,11 +26,12 @@ export const TASK_FIELDS = Object.freeze({
   airport: { type: 'string', format: 'IATA, 3 letters', nullable: true, requiredFor: [TASK_TYPES.DEPARTURE], validate: isValidIata },
   stand: { type: 'string', format: '100–999', nullable: true, requiredFor: [TASK_TYPES.ARRIVAL], validate: isValidStand },
   assigned: { type: 'string', format: 'HH:MM' }, // time of assignment, local time
-  // Exact times, for the stopwatch on the task screen. Tasks created before
+  // Exact times, for the stopwatch on the task card. Tasks created before
   // these fields existed have them null (see utils/taskStopwatch.js).
   assignedAt: { type: 'number', format: 'ms since 1970 (Date.now())', nullable: true }, // time of assignment
   endedAt: { type: 'number', format: 'ms since 1970 (Date.now())', nullable: true }, // closed or cancelled; null while active
-  // Step times, local time, recorded by the step buttons (see constants/taskSteps.js).
+  // Step times, local time, recorded by the card's Next step button (see
+  // constants/taskSteps.js).
   taken: { type: 'string', format: 'HH:MM', nullable: true }, // departures only
   onStand: { type: 'string', format: 'HH:MM', nullable: true },
   workStart: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload start

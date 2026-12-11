@@ -1,7 +1,7 @@
 import { TASK_STATUSES } from '../constants/taskStatuses'
 import { DAY_MS, toTimestamp } from './dateTime'
 
-// Time since a task was assigned, for the stopwatch on the task screen.
+// Time since a task was assigned, for the stopwatch on the task card.
 // Worked out from the stored times, so it stays right after the app is closed
 // or the phone is locked.
 

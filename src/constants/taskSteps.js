@@ -1,8 +1,9 @@
 import { TASK_TYPES } from './taskTypes'
 
 // Ordered step flows. Each step stores an HH:MM time under its `key`.
-// `label` is the step's name (spec, report). Assigned is set when the task
-// is created.
+// `label` is the step's name, shown on the card (the Next step button, the
+// "… at" line under the last time) and in the spec. Assigned is set when the
+// task is created.
 export const TASK_STEPS = Object.freeze({
   [TASK_TYPES.DEPARTURE]: [
     { key: 'assigned', label: 'Assigned' },

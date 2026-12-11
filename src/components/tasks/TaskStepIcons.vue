@@ -1,44 +1,46 @@
 <script setup>
 import { computed } from 'vue'
-import { TASK_TYPES } from '../../constants/taskTypes'
+import { TASK_STEPS } from '../../constants/taskSteps'
 
-// Row of small step icons just above the task card's progress bar, one per
-// fifth of the bar (its 0-5 scale), each centered over its section:
-// En route (truck), On stand (parking sign), Load/Unload start (luggage),
-// Load/Unload complete (package with a check), Task complete (flag).
-// Steps reached so far are green, like the bar's fill; the others dimmed. An arrival has no
-// En route, so that spot stays empty to keep the others in line with the bar.
+// Row of small step icons just above the task card's progress bar: one per
+// step after Assigned, in the task type's order, each centered over its
+// section of the bar.
+// - Departure: En Route (truck), On stand (parking sign), Load start
+//   (luggage), Load complete (package with a check), Task complete (flag).
+// - Arrival: On stand, Unload start, Unload complete (same icons as the
+//   departure's), On belt (baggage claim), Task complete (flag).
+// Steps reached so far are green, like the bar's fill; the others dimmed.
 const props = defineProps({
   task: { type: Object, required: true },
-  // The bar's value, 0 to 5.
+  // The bar's value: the last recorded step's place in the flow.
   progress: { type: Number, required: true },
 })
 
-const STEP_ICONS = [
-  { key: 'taken', icon: 'i-lucide-truck', value: 1 },
-  { key: 'onStand', icon: 'i-lucide-square-parking', value: 2 },
-  { key: 'workStart', icon: 'i-lucide-luggage', value: 3 },
-  { key: 'workComplete', icon: 'i-lucide-package-check', value: 4 },
-  { key: 'available', icon: 'i-lucide-flag', value: 5 },
-]
+const STEP_ICON = {
+  taken: 'i-lucide-truck',
+  onStand: 'i-lucide-square-parking',
+  workStart: 'i-lucide-luggage',
+  workComplete: 'i-lucide-package-check',
+  onBelt: 'i-lucide-baggage-claim',
+  available: 'i-lucide-flag',
+}
 
+// The type's steps without Assigned (the bar's empty start), each with its
+// place in the flow (1, 2…) and whether it's been reached.
 const icons = computed(() =>
-  STEP_ICONS.map((step) => ({
-    ...step,
-    hidden: step.key === 'taken' && props.task.type === TASK_TYPES.ARRIVAL,
-    reached: props.progress >= step.value,
+  TASK_STEPS[props.task.type].slice(1).map((step, index) => ({
+    key: step.key,
+    icon: STEP_ICON[step.key],
+    reached: props.progress >= index + 1,
   })),
 )
 </script>
 
 <template>
-  <div class="grid grid-cols-5">
+  <!-- One column per step, so each icon sits over its section of the bar. -->
+  <div class="grid" :style="{ gridTemplateColumns: `repeat(${icons.length}, minmax(0, 1fr))` }">
     <div v-for="step in icons" :key="step.key" class="flex justify-center">
-      <UIcon
-        :name="step.icon"
-        class="size-4"
-        :class="[step.reached ? 'text-primary' : 'text-dimmed', { invisible: step.hidden }]"
-      />
+      <UIcon :name="step.icon" class="size-4" :class="step.reached ? 'text-primary' : 'text-dimmed'" />
     </div>
   </div>
 </template>

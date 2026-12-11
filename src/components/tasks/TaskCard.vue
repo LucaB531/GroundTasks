@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
+import { TASK_TYPES } from '../../constants/taskTypes'
+import { TASK_STEPS } from '../../constants/taskSteps'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import TaskStopwatch from './TaskStopwatch.vue'
 import TaskCancelButton from './TaskCancelButton.vue'
@@ -23,19 +25,24 @@ const props = defineProps({
 })
 
 const lastStep = computed(() => lastRecordedStep(props.task))
-// The progress bar runs 0 to 5 for both task types, by the last recorded
-// step: empty at Assigned, then En route 1, On stand 2, Load/Unload start 3,
-// Load/Unload complete 4, full at Task complete 5. An arrival has no En route,
-// so its On stand goes straight from 0 to 2.
-const PROGRESS_MAX = 5
-const PROGRESS_BY_STEP = { assigned: 0, taken: 1, onStand: 2, workStart: 3, workComplete: 4, available: 5 }
-const progress = computed(() => PROGRESS_BY_STEP[lastStep.value.key])
+// The progress bar moves one step at a time, by the last recorded step's
+// place in the task type's flow: empty at Assigned, full at Task complete.
+// Both flows have six steps, so the bar runs 0 to 5:
+// - departure: En Route 1, On stand 2, Load start 3, Load complete 4;
+// - arrival: On stand 1, Unload start 2, Unload complete 3, On belt 4.
+const steps = computed(() => TASK_STEPS[props.task.type])
+const progressMax = computed(() => steps.value.length - 1)
+const progress = computed(() => steps.value.indexOf(lastStep.value))
 
 const isActive = computed(() => props.task.status === TASK_STATUSES.ACTIVE)
 
-// A 2px red line under the header only; the line above the footer keeps Nuxt
-// UI's default.
-const cardUi = { header: 'border-b-2 border-red-500' }
+// A 2px line under the header only, red for a departure and teal for an
+// arrival; the line above the footer keeps Nuxt UI's default.
+const HEADER_LINE = {
+  [TASK_TYPES.DEPARTURE]: 'border-red-500',
+  [TASK_TYPES.ARRIVAL]: 'border-teal-500',
+}
+const cardUi = computed(() => ({ header: `border-b-2 ${HEADER_LINE[props.task.type]}` }))
 </script>
 
 <template>
@@ -66,7 +73,7 @@ const cardUi = { header: 'border-b-2 border-red-500' }
       <!-- Step icons over the bar's five sections: same edge-to-edge width as the bar, so each icon sits over its section; mb-1.5 overrides space-y-4 to sit them just above the bar. -->
       <TaskStepIcons :task="task" :progress="progress" class="-mx-4 mb-1.5 sm:-mx-6" />
       <!-- Edge to edge and down to the bottom border: the negative margins cancel the card body's padding (p-4 sm:p-6). -->
-      <UProgress :model-value="progress" :max="PROGRESS_MAX" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
+      <UProgress :model-value="progress" :max="progressMax" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
     </div>
 
     <template v-if="isActive" #footer>

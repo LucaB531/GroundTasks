@@ -47,7 +47,8 @@ async function save(event) {
   <UModal v-model:open="open" title="Edit task" @update:open="(value) => value && fill()">
     <!-- The header's plane icon, the stand's size; -m-1 cancels p-1, so the bigger tap area doesn't move the header. -->
     <UButton variant="ghost" color="neutral" aria-label="Edit airport and stand" class="-m-1 p-1 text-2xl">
-      <UIcon :name="TASK_TYPE_ICON[task.type]" />
+      <!-- Grey plane for both task types. -->
+      <UIcon :name="TASK_TYPE_ICON[task.type]" class="text-neutral-400" />
     </UButton>
     <template #body>
       <UForm :state="state" :validate="validate" class="space-y-4" @submit="save">

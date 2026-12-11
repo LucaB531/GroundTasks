@@ -35,6 +35,8 @@ export const TASK_FIELDS = Object.freeze({
   onStand: { type: 'string', format: 'HH:MM', nullable: true },
   workStart: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload start
   workComplete: { type: 'string', format: 'HH:MM', nullable: true }, // load or unload complete
+  // Arrivals only. Tasks created before this field existed don't have it.
+  onBelt: { type: 'string', format: 'HH:MM', nullable: true },
   available: { type: 'string', format: 'HH:MM', nullable: true }, // task complete; also completes the task
   remarks: { type: 'string', nullable: true },
 })

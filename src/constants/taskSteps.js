@@ -17,6 +17,7 @@ export const TASK_STEPS = Object.freeze({
     { key: 'onStand', label: 'On stand' },
     { key: 'workStart', label: 'Unload start' },
     { key: 'workComplete', label: 'Unload complete' },
+    { key: 'onBelt', label: 'On belt' },
     { key: 'available', label: 'Task complete' },
   ],
 })

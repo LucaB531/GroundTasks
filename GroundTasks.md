@@ -28,7 +28,7 @@ Today these tasks aren't tracked at all. The app's goal is to **add and update t
 | Stand | 3-digit number, 100–999 |
 | Bags | Number from the bingo sheet |
 | Assigned | Time, by button tap |
-| En route | Time, by button tap |
+| En Route | Time, by button tap |
 | On stand | Time, by button tap |
 | Load start | Time, by button tap |
 | Load complete | Time, by button tap |
@@ -48,10 +48,9 @@ Today these tasks aren't tracked at all. The app's goal is to **add and update t
 | On stand | Time, by button tap. This also counts as "taken" for arrivals |
 | Unload start | Time, by button tap |
 | Unload complete | Time, by button tap |
+| On belt | Time, by button tap |
 | Task complete | Time, by button tap |
 | Remarks | Free text |
-
-Arrival at the belt is not tracked, because it's already recorded by an internal company system.
 
 ### Common rules
 - Each task gets an **automatic ID** for the day (for example DEP-1, ARR-1). This makes it possible to create a task before the flight number is known.
@@ -77,8 +76,8 @@ Arrival at the belt is not tracked, because it's already recorded by an internal
   Text is converted to uppercase automatically, and the IATA field is limited to 3 letters. Voice and text fill the same fields and can be mixed.
 
 ### 4.2 Step tracking
-- **Departure flow:** Assigned → En route → On stand → Load start → Load complete → Task complete
-- **Arrival flow:** Assigned → On stand → Unload start → Unload complete → Task complete
+- **Departure flow:** Assigned → En Route → On stand → Load start → Load complete → Task complete
+- **Arrival flow:** Assigned → On stand → Unload start → Unload complete → On belt → Task complete
 - Each step is **one big button that records the current time**.
 - The app guides you through the steps in order, showing the next one.
 - You can **skip** a missed step and fill it in later.

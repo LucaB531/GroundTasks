@@ -59,8 +59,8 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   // Records the current time for a step (taken, onStand, workStart,
-  // workComplete, available). "Task complete" also completes the task and
-  // stops its stopwatch.
+  // workComplete, onBelt, available). "Task complete" also completes the task
+  // and stops its stopwatch.
   function recordStep(id, stepKey) {
     const now = new Date()
     const changes = { [stepKey]: toTimeString(now) }

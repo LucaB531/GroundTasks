@@ -1,7 +1,13 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { TASK_STATUSES } from '../constants/taskStatuses'
-import { addTask, deleteTask as deleteStoredTask, getAllTasks, updateTask as updateStoredTask } from '../db/tasksRepository'
+import {
+  addTask,
+  deleteFinishedTasksByDate,
+  deleteTask as deleteStoredTask,
+  getAllTasks,
+  updateTask as updateStoredTask,
+} from '../db/tasksRepository'
 import { newTask } from '../db/models'
 import { toDateString, toTimeString, toTimestamp } from '../utils/dateTime'
 import { lastRecordedStep, nextStep } from '../utils/taskProgress'
@@ -102,6 +108,18 @@ export const useTasksStore = defineStore('tasks', () => {
     tasks.value = tasks.value.filter((task) => task.id !== id)
   }
 
+  // The tasks of one date ("YYYY-MM-DD"), in the list's order.
+  function tasksForDate(date) {
+    return sortedTasks.value.filter((task) => task.date === date)
+  }
+
+  // Deletes for good every completed and cancelled task of a date, after its
+  // report (Export view's Clear button). Active tasks are kept.
+  async function clearDay(date) {
+    await deleteFinishedTasksByDate(date)
+    tasks.value = tasks.value.filter((task) => task.date !== date || task.status === TASK_STATUSES.ACTIVE)
+  }
+
   // Saves the airport code and stand from the card's header popup. An empty
   // value is stored as null; the database refuses to empty the required field.
   function editDetails(id, { airport, stand }) {
@@ -118,5 +136,18 @@ export const useTasksStore = defineStore('tasks', () => {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, sortedTasks, loadTasks, createTask, advanceStep, stepBack, cancelTask, deleteTask, editDetails, editRemarks }
+  return {
+    tasks,
+    sortedTasks,
+    tasksForDate,
+    loadTasks,
+    createTask,
+    advanceStep,
+    stepBack,
+    cancelTask,
+    deleteTask,
+    clearDay,
+    editDetails,
+    editRemarks,
+  }
 })

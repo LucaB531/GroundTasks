@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { TASK_STATUSES } from '../../constants/taskStatuses'
-import { TASK_TYPES } from '../../constants/taskTypes'
+import { TASK_TYPE_ICON, TASK_TYPES } from '../../constants/taskTypes'
 import { TASK_STEPS } from '../../constants/taskSteps'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import { SPLIT_MS } from '../../utils/taskStopwatch'
@@ -26,8 +26,11 @@ import TaskDeleteButton from './TaskDeleteButton.vue'
 //   task is active; once it's finished, every step's time and the remarks
 //   (TaskCardSummary) and a Delete task button under them (TaskDeleteButton),
 //   opening and closing with the body.
+// - readonly (Export view): only shows the task. No edit popup, cancel X,
+//   step buttons or Delete task; the chevron still opens a finished task.
 const props = defineProps({
   task: { type: Object, required: true },
+  readonly: { type: Boolean, default: false },
 })
 
 const lastStep = computed(() => lastRecordedStep(props.task))
@@ -99,10 +102,14 @@ const cardUi = computed(() => ({
         <div class="flex items-center gap-4 self-stretch text-3xl">
           <!-- Stand on a darker block, like the position number in the reference: the negative margins cancel the header's padding (py-2, px-4 sm:px-6), so the block reaches the card's top, left and bottom edges of the header. -->
           <p class="-my-2 -ml-4 flex items-center self-stretch bg-neutral-950 px-4 font-bold sm:-ml-6 sm:px-6">{{ task.stand ?? '-' }}</p>
-          <TaskDetailsButton :task="task" />
+          <TaskDetailsButton v-if="!readonly" :task="task" />
+          <!-- Read-only: the same grey plane, not a button. -->
+          <UIcon v-else :name="TASK_TYPE_ICON[task.type]" class="text-2xl text-neutral-400" />
           <p class="font-bold">{{ task.airport ?? '-' }}</p>
         </div>
-        <TaskCancelButton v-if="isActive" :task="task" />
+        <template v-if="isActive">
+          <TaskCancelButton v-if="!readonly" :task="task" />
+        </template>
         <!-- Opens and closes the body; round like the X, in the plain neutral colors. -->
         <UButton
           v-else
@@ -138,12 +145,12 @@ const cardUi = computed(() => ({
         <!-- A finished task's footer, inside the collapsible part so it opens and closes with the body; the line and padding match the card footer's (border-default, p-4 sm:px-6). -->
         <div v-if="!isActive" class="space-y-4 border-t border-default p-4 sm:px-6">
           <TaskCardSummary :task="task" />
-          <TaskDeleteButton :task="task" />
+          <TaskDeleteButton v-if="!readonly" :task="task" />
         </div>
       </template>
     </UCollapsible>
 
-    <template v-if="isActive" #footer>
+    <template v-if="isActive && !readonly" #footer>
       <TaskCardActions :task="task" />
     </template>
   </UCard>

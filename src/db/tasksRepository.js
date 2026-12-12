@@ -1,5 +1,6 @@
 import { db } from './database'
 import { missingRequiredField } from './models'
+import { TASK_STATUSES } from '../constants/taskStatuses'
 
 // Reads and writes of tasks in IndexedDB.
 
@@ -43,4 +44,14 @@ export function updateTask(id, changes) {
 // Removes the task with this id for good.
 export function deleteTask(id) {
   return db.tasks.delete(id)
+}
+
+// Removes for good every completed and cancelled task of a date
+// ("YYYY-MM-DD"). Active tasks are kept. Returns how many were removed.
+export function deleteFinishedTasksByDate(date) {
+  return db.tasks
+    .where('date')
+    .equals(date)
+    .and((task) => task.status !== TASK_STATUSES.ACTIVE)
+    .delete()
 }

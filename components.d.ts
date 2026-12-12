@@ -11,8 +11,12 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AppMenu: typeof import('./src/components/navigation/AppMenu.vue')['default']
+    ClearDayButton: typeof import('./src/components/report/ClearDayButton.vue')['default']
     FormattedInput: typeof import('./src/components/form/FormattedInput.vue')['default']
+    GenerateReportButton: typeof import('./src/components/report/GenerateReportButton.vue')['default']
     NewTaskButton: typeof import('./src/components/tasks/NewTaskButton.vue')['default']
+    ReportDatePicker: typeof import('./src/components/report/ReportDatePicker.vue')['default']
     TaskCancelButton: typeof import('./src/components/tasks/TaskCancelButton.vue')['default']
     TaskCard: typeof import('./src/components/tasks/TaskCard.vue')['default']
     TaskCardActions: typeof import('./src/components/tasks/TaskCardActions.vue')['default']
@@ -25,16 +29,21 @@ declare module 'vue' {
     TaskStopwatch: typeof import('./src/components/tasks/TaskStopwatch.vue')['default']
     UApp: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UButton: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
+    UCalendar: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Calendar.vue')['default']
     UCard: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Card.vue')['default']
     UCollapsible: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Collapsible.vue')['default']
+    UDropdownMenu: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/DropdownMenu.vue')['default']
     UEmpty: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Empty.vue')['default']
     UForm: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Form.vue')['default']
     UFormField: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/FormField.vue')['default']
     UIcon: typeof import('./node_modules/@nuxt/ui/dist/runtime/vue/components/Icon.vue')['default']
     UInput: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
+    UInputDate: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/InputDate.vue')['default']
     UModal: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Modal.vue')['default']
+    UPopover: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Popover.vue')['default']
     UProgress: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Progress.vue')['default']
     UTabs: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Tabs.vue')['default']
     UTextarea: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Textarea.vue')['default']
+    ViewHeader: typeof import('./src/components/navigation/ViewHeader.vue')['default']
   }
 }

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource/titillium-web": "^5.3.1",
+    "@internationalized/date": "^3.12.4",
     "@nuxt/ui": "^4.13.1",
     "@vueuse/core": "^14.4.0",
     "dexie": "^4.4.7",

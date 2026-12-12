@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { TASK_STATUSES } from '../constants/taskStatuses'
-import { addTask, getAllTasks, updateTask as updateStoredTask } from '../db/tasksRepository'
+import { addTask, deleteTask as deleteStoredTask, getAllTasks, updateTask as updateStoredTask } from '../db/tasksRepository'
 import { newTask } from '../db/models'
 import { toDateString, toTimeString, toTimestamp } from '../utils/dateTime'
 import { lastRecordedStep, nextStep } from '../utils/taskProgress'
@@ -94,6 +94,14 @@ export const useTasksStore = defineStore('tasks', () => {
     return updateTask(id, { status: TASK_STATUSES.CANCELLED, endedAt: Date.now() })
   }
 
+  // Deletes a completed or cancelled task for good, then drops it from the
+  // list. It's gone from the report too. Its day number (DEP-1…) may be given
+  // to the next task of that day and type.
+  async function deleteTask(id) {
+    await deleteStoredTask(id)
+    tasks.value = tasks.value.filter((task) => task.id !== id)
+  }
+
   // Saves the airport code and stand from the card's header popup. An empty
   // value is stored as null; the database refuses to empty the required field.
   function editDetails(id, { airport, stand }) {
@@ -110,5 +118,5 @@ export const useTasksStore = defineStore('tasks', () => {
     return tasks.value.find((task) => task.id === id)
   }
 
-  return { tasks, sortedTasks, loadTasks, createTask, advanceStep, stepBack, cancelTask, editDetails, editRemarks }
+  return { tasks, sortedTasks, loadTasks, createTask, advanceStep, stepBack, cancelTask, deleteTask, editDetails, editRemarks }
 })

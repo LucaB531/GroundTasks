@@ -11,6 +11,7 @@ import TaskCardActions from './TaskCardActions.vue'
 import TaskDetailsButton from './TaskDetailsButton.vue'
 import TaskStepIcons from './TaskStepIcons.vue'
 import TaskCardSummary from './TaskCardSummary.vue'
+import TaskDeleteButton from './TaskDeleteButton.vue'
 
 // One task on the list, as a Nuxt UI card.
 // - Header: the stand, the task type's plane icon and the airport code ("-"
@@ -23,7 +24,8 @@ import TaskCardSummary from './TaskCardSummary.vue'
 //   edges, one step further with each recorded step.
 // - Footer: Previous step, Remarks and Next step (TaskCardActions) while the
 //   task is active; once it's finished, every step's time and the remarks
-//   (TaskCardSummary), opening and closing with the body.
+//   (TaskCardSummary) and a Delete task button under them (TaskDeleteButton),
+//   opening and closing with the body.
 const props = defineProps({
   task: { type: Object, required: true },
 })
@@ -134,8 +136,9 @@ const cardUi = computed(() => ({
           <UProgress :model-value="progress" :max="progressMax" :ui="progressUi" size="md" class="-mx-4 -mb-4 w-auto sm:-mx-6 sm:-mb-6" />
         </div>
         <!-- A finished task's footer, inside the collapsible part so it opens and closes with the body; the line and padding match the card footer's (border-default, p-4 sm:px-6). -->
-        <div v-if="!isActive" class="border-t border-default p-4 sm:px-6">
+        <div v-if="!isActive" class="space-y-4 border-t border-default p-4 sm:px-6">
           <TaskCardSummary :task="task" />
+          <TaskDeleteButton :task="task" />
         </div>
       </template>
     </UCollapsible>

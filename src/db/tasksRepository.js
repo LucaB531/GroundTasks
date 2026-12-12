@@ -39,3 +39,8 @@ export function updateTask(id, changes) {
     return updated
   })
 }
+
+// Removes the task with this id for good.
+export function deleteTask(id) {
+  return db.tasks.delete(id)
+}

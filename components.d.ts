@@ -17,6 +17,7 @@ declare module 'vue' {
     TaskCard: typeof import('./src/components/tasks/TaskCard.vue')['default']
     TaskCardActions: typeof import('./src/components/tasks/TaskCardActions.vue')['default']
     TaskCardSummary: typeof import('./src/components/tasks/TaskCardSummary.vue')['default']
+    TaskDeleteButton: typeof import('./src/components/tasks/TaskDeleteButton.vue')['default']
     TaskDetailsButton: typeof import('./src/components/tasks/TaskDetailsButton.vue')['default']
     TaskList: typeof import('./src/components/tasks/TaskList.vue')['default']
     TaskRemarksButton: typeof import('./src/components/tasks/TaskRemarksButton.vue')['default']

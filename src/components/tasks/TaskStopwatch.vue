@@ -6,9 +6,9 @@ import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { lastRecordedStep } from '../../utils/taskProgress'
 import { SPLIT_MS, formatSplit, formatStopwatch, stepSplitMs, stopwatchMs } from '../../utils/taskStopwatch'
 
-// Time since the task was assigned, MM:SS.t (hours added from the first
-// hour), in fixed-width digits so it doesn't shift while counting. Counts
-// every tenth of a second while the task is active; shows the total once it's
+// Time since the task was assigned, MM:SS (hours added from the first
+// hour), in fixed-width digits so it doesn't shift while counting. Ticks once
+// a second while the task is active, to spare the battery; shows the total once it's
 // closed or cancelled. Hidden for an older cancelled task, which has no end
 // time saved.
 // Right after Next step, it fades for SPLIT_MS to the time between the
@@ -19,7 +19,7 @@ const props = defineProps({
   task: { type: Object, required: true },
 })
 
-const now = useNow({ interval: 100 })
+const now = useNow({ interval: 1000 })
 
 const elapsed = computed(() => stopwatchMs(props.task, now.value))
 

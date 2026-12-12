@@ -1,13 +1,18 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-/* All text in capitals, popups included (they open at the end of <body>).
+/* All text in capitals, except in the popups (Nuxt UI modals, role="dialog"),
+   which keep normal case.
    Buttons and form fields don't inherit text-transform by default, so they
    take it from the page too. Only the display changes: stored values (such as
    remarks) keep the case they were typed in. */
 @layer base {
   body {
     text-transform: uppercase;
+  }
+
+  [role='dialog'] {
+    text-transform: none;
   }
 
   button,

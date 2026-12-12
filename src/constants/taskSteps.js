@@ -23,3 +23,18 @@ export const TASK_STEPS = Object.freeze({
     { key: 'available', label: 'Task complete' },
   ],
 })
+
+// Each step's icon (after Assigned), shown over the card's progress bar and
+// on the Next step button.
+// - Departure: En Route (truck), On stand (parking sign), Load start
+//   (luggage), Load complete (package with a check), Task complete (flag).
+// - Arrival: On stand, Unload start, Unload complete (same icons as the
+//   departure's), On belt (baggage claim), Task complete (flag).
+export const STEP_ICON = Object.freeze({
+  taken: 'i-lucide-truck',
+  onStand: 'i-lucide-square-parking',
+  workStart: 'i-lucide-luggage',
+  workComplete: 'i-lucide-package-check',
+  onBelt: 'i-lucide-baggage-claim',
+  available: 'i-lucide-flag',
+})

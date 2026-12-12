@@ -37,7 +37,14 @@ async function confirmCancel() {
     />
     <template #footer>
       <UButton label="Keep task" variant="soft" color="neutral" @click="confirming = false" />
-      <UButton label="Cancel task" color="neutral" loading-auto @click="confirmCancel" />
+      <!-- Solid red from COLORS.md (red-500): the classes replace the neutral color in each state; the text stays Nuxt UI's dark text-inverted, as on its solid buttons. -->
+      <UButton
+        label="Cancel task"
+        color="neutral"
+        loading-auto
+        class="bg-red-500 outline-red-500 hover:bg-red-500/90 active:bg-red-500/90 disabled:bg-red-500 aria-disabled:bg-red-500"
+        @click="confirmCancel"
+      />
     </template>
   </UModal>
 </template>

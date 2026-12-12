@@ -1,14 +1,10 @@
 <script setup>
 import { computed } from 'vue'
-import { TASK_STEPS } from '../../constants/taskSteps'
+import { STEP_ICON, TASK_STEPS } from '../../constants/taskSteps'
 
 // Row of small step icons just above the task card's progress bar: one per
-// step after Assigned, in the task type's order, each centered over its
-// section of the bar.
-// - Departure: En Route (truck), On stand (parking sign), Load start
-//   (luggage), Load complete (package with a check), Task complete (flag).
-// - Arrival: On stand, Unload start, Unload complete (same icons as the
-//   departure's), On belt (baggage claim), Task complete (flag).
+// step after Assigned (STEP_ICON), in the task type's order, each centered
+// over its section of the bar.
 // Steps reached so far take `reachedClass` (the card's progress color), bright
 // white without one; the others are dimmed.
 const props = defineProps({
@@ -18,15 +14,6 @@ const props = defineProps({
   // Text color class for the reached steps, e.g. 'text-purple-600'.
   reachedClass: { type: String, default: undefined },
 })
-
-const STEP_ICON = {
-  taken: 'i-lucide-truck',
-  onStand: 'i-lucide-square-parking',
-  workStart: 'i-lucide-luggage',
-  workComplete: 'i-lucide-package-check',
-  onBelt: 'i-lucide-baggage-claim',
-  available: 'i-lucide-flag',
-}
 
 // The type's steps without Assigned (the bar's empty start), each with its
 // place in the flow (1, 2…) and whether it's been reached.

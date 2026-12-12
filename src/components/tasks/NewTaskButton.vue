@@ -61,17 +61,18 @@ function reset() {
   <!-- Near the top of the screen instead of the middle (clear of the notch), so the phone keyboard doesn't cover it. -->
   <UModal
     v-model:open="open"
-    title="New task"
+    title="New Task"
     :ui="{ content: 'top-[max(1rem,env(safe-area-inset-top))] translate-y-0' }"
     @after:leave="reset"
   >
-    <!-- Round, icon only, two sizes up from the default; aria-label keeps the name for screen readers. Soft green from COLORS.md (green-600): the classes replace the primary color in each state of the soft variant. -->
+    <!-- Round, icon only, bigger than Nuxt UI's largest size: xl with p-4 and a size-10 icon makes it 72px across (xl alone is 44px). aria-label keeps the name for screen readers. Soft green from COLORS.md (green-600): the classes replace the primary color in each state of the soft variant. -->
     <UButton
       icon="i-lucide-plus"
       aria-label="New task"
       variant="soft"
       size="xl"
-      class="rounded-full bg-green-600/10 text-green-600 outline-green-600/25 hover:bg-green-600/15 active:bg-green-600/15"
+      :ui="{ leadingIcon: 'size-10' }"
+      class="rounded-full p-4 bg-green-600/10 text-green-600 outline-green-600/25 hover:bg-green-600/15 active:bg-green-600/15"
     />
     <template #body>
       <!-- Tabs only switch the type: the fields below are shared, so there's no tab content. -->

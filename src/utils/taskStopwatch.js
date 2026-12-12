@@ -35,22 +35,22 @@ export function stopwatchMs(task, now) {
   return Math.max(0, (end ?? now.getTime()) - start)
 }
 
-// "MM:SS.t" under an hour, e.g. 47:23.4; "H:MM:SS.t" from then on, e.g.
-// 1:05:09.8. The tenths are cut off, not rounded, like a real stopwatch.
+// "MM:SS" under an hour, e.g. 47:23; "H:MM:SS" from then on, e.g. 1:05:09.
+// Part seconds are cut off, not rounded, like a real stopwatch.
 export function formatStopwatch(ms) {
   const totalSeconds = Math.floor(ms / 1000)
   const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor(totalSeconds / 60) % 60
   const seconds = totalSeconds % 60
-  const tenths = Math.floor(ms / 100) % 10
   const pad = (n) => String(n).padStart(2, '0')
-  const minutesAndSeconds = `${pad(minutes)}:${pad(seconds)}.${tenths}`
+  const minutesAndSeconds = `${pad(minutes)}:${pad(seconds)}`
   return hours > 0 ? `${hours}:${minutesAndSeconds}` : minutesAndSeconds
 }
 
 // How long the stopwatch shows a step's split (or the total on Task
-// complete) after Next step. The card stays open that long on Task complete.
-export const SPLIT_MS = 5000
+// complete) after Next step, and the Next step button its check. The card
+// stays open that long on Task complete.
+export const SPLIT_MS = 2000
 
 // Milliseconds between two recorded steps of a task, from their stored times
 // (HH:MM:SS, or HH:MM on older tasks). A later step before the earlier one on

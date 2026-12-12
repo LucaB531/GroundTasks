@@ -95,7 +95,7 @@ Today these tasks aren't tracked at all. The app's goal is to **add and update t
 
 ### 4.5 Daily report
 - Made on the **"Export" screen**: pick a date at the top, and that day's tasks are listed below it, read-only, so they can be checked first.
-- Generated with the icon-only **report button** beside the date. It's disabled when the day has no tasks or still has active ones.
+- Generated with the **Export** button at the end of the list (left half). It's disabled when the day has no tasks or still has active ones.
 - One **PDF per calendar day**. It isn't tied to a shift; each day is treated separately.
 - Contents:
   - a header with the date and totals (number of departures and arrivals)
@@ -105,7 +105,7 @@ Today these tasks aren't tracked at all. The app's goal is to **add and update t
   - cancelled tasks, marked as cancelled
 - File name: `GroundTasks_YYYY-MM-DD.pdf`.
 - Saved to the iPhone's Files app through the share sheet. It can be regenerated as many times as needed.
-- A **"Clear tasks"** button at the end of the list deletes that day's tasks, after a confirmation. It's enabled only once the day's report has been saved (since the app was opened) and the tasks haven't changed since.
+- A **"Clear"** button beside Export (right half) deletes that day's tasks, after a confirmation. Like Export, it's disabled when the day has no tasks or still has active ones; saving the report first isn't required.
 - **Pending reports:** if a past day still has tasks that weren't reported and cleared, the app shows a notification asking you to generate that day's report.
 
 ## 5. UI / UX

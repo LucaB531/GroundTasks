@@ -21,12 +21,12 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <!-- The button only opens the confirmation; the task is deleted from there. -->
+  <!-- The button only opens the confirmation; the task is deleted from there. Near the top of the screen instead of the middle (clear of the notch), like the other popups. Closing it (its own X or a tap outside) keeps the task. -->
   <UModal
     v-model:open="confirming"
     title="Delete this task?"
     description="It's removed from the phone and from the report. This can't be undone."
-    :ui="{ footer: 'justify-end' }"
+    :ui="{ content: 'top-[max(1rem,env(safe-area-inset-top))] translate-y-0' }"
   >
     <!-- Soft red from COLORS.md (red-500), like the cancel X: the classes replace the neutral color in each state. -->
     <UButton
@@ -37,14 +37,16 @@ async function confirmDelete() {
       block
       class="bg-red-500/10 text-red-500 outline-red-500/25 hover:bg-red-500/15 active:bg-red-500/15"
     />
-    <template #footer>
-      <UButton label="Keep task" variant="soft" color="neutral" @click="confirming = false" />
-      <!-- Solid red from COLORS.md (red-500), like Cancel task's confirm button; the text stays Nuxt UI's dark text-inverted. -->
+    <template #body>
+      <!-- Full width, xl made 48px tall by py-3, like the other popups' buttons. Soft red from COLORS.md (red-500): the classes replace Nuxt UI's neutral color in each state. -->
       <UButton
         label="Delete task"
         color="neutral"
+        variant="soft"
+        size="xl"
+        block
         loading-auto
-        class="bg-red-500 outline-red-500 hover:bg-red-500/90 active:bg-red-500/90 disabled:bg-red-500 aria-disabled:bg-red-500"
+        class="py-3 bg-red-500/10 text-red-500 outline-red-500/25 hover:bg-red-500/15 active:bg-red-500/15 disabled:bg-red-500/10 aria-disabled:bg-red-500/10"
         @click="confirmDelete"
       />
     </template>

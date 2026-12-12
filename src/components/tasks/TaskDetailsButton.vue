@@ -58,7 +58,7 @@ async function save(event) {
     </UButton>
     <template #body>
       <UForm :state="state" :validate="validate" class="space-y-4" @submit="save">
-        <!-- Airport and stand side by side, each half the row; the required field's * in red (red-500, COLORS.md); xl inputs made taller still (py-3, 48px), like the new task popup. -->
+        <!-- Airport and stand side by side, each half the row; the required field's * in red (red-500, COLORS.md); xl inputs made taller still (py-3, 48px) and the selected input's border in primary (sky-400, COLORS.md), like the new task popup. -->
         <div class="grid grid-cols-2 gap-4">
           <UFormField
             v-for="field in fields"
@@ -74,13 +74,13 @@ async function save(event) {
               :placeholder="field.placeholder"
               autocomplete="off"
               size="xl"
-              :ui="{ base: 'py-3' }"
+              :ui="{ base: 'py-3 focus-visible:ring-sky-400 outline-sky-400/25' }"
               class="w-full"
               v-bind="field.inputAttrs"
             />
           </UFormField>
         </div>
-        <!-- py-3 brings the xl button to 48px, the inputs' height. Soft green from COLORS.md (green-600), like the + button: the classes replace the primary color in each state. -->
+        <!-- py-3 brings the xl button to 48px, the inputs' height. Soft primary from COLORS.md (sky-400), like the + button and Create: the classes replace Nuxt UI's neutral color in each state. -->
         <UButton
           type="submit"
           label="Save"
@@ -88,7 +88,7 @@ async function save(event) {
           size="xl"
           block
           loading-auto
-          class="py-3 bg-green-600/10 text-green-600 outline-green-600/25 hover:bg-green-600/15 active:bg-green-600/15 disabled:bg-green-600/10 aria-disabled:bg-green-600/10"
+          class="py-3 bg-sky-400/10 text-sky-400 outline-sky-400/25 hover:bg-sky-400/15 active:bg-sky-400/15 disabled:bg-sky-400/10 aria-disabled:bg-sky-400/10"
         />
       </UForm>
     </template>

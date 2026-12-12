@@ -110,14 +110,14 @@ const cardUi = computed(() => ({
         <template v-if="isActive">
           <TaskCancelButton v-if="!readonly" :task="task" />
         </template>
-        <!-- Opens and closes the body; round like the X, in the plain neutral colors. -->
+        <!-- Opens and closes the body; round like the X, ghost (no background), in the plain neutral colors. -->
         <UButton
           v-else
           :icon="expanded ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
           :aria-label="expanded ? 'Hide details' : 'Show details'"
           :aria-expanded="expanded"
           color="neutral"
-          variant="soft"
+          variant="ghost"
           class="rounded-full"
           @click="expanded = !expanded"
         />

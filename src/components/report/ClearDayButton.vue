@@ -1,24 +1,23 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useReportsStore } from '../../stores/reports'
+import { TASK_STATUSES } from '../../constants/taskStatuses'
 import { useTasksStore } from '../../stores/tasks'
 
-// Full-width "Clear tasks" button at the end of the Export view's list:
-// deletes every task of the day for good, after a confirmation. Disabled
-// until the day's report is saved (and its tasks haven't changed since).
-// Red (red-500, COLORS.md), like the Delete task button.
+// "Clear" button at the end of the Export view's list, beside Export:
+// deletes every task of the day for good, after a confirmation. Disabled,
+// like Export, while the day still has active tasks.
+// Orange (amber-500, COLORS.md); the confirm button in the popup stays red.
 const props = defineProps({
   date: { type: String, required: true },
   tasks: { type: Array, required: true },
 })
 
 const tasksStore = useTasksStore()
-const reportsStore = useReportsStore()
 
 // Whether the confirmation is open.
 const confirming = ref(false)
 
-const disabled = computed(() => !props.tasks.length || !reportsStore.isReported(props.date, props.tasks))
+const disabled = computed(() => !props.tasks.length || props.tasks.some((task) => task.status === TASK_STATUSES.ACTIVE))
 
 const description = computed(() => {
   const count = props.tasks.length === 1 ? '1 task' : `${props.tasks.length} tasks`
@@ -33,27 +32,29 @@ async function confirmClear() {
 </script>
 
 <template>
-  <!-- The button only opens the confirmation; the tasks are deleted from there. -->
-  <UModal v-model:open="confirming" title="Clear these tasks?" :description="description" :ui="{ footer: 'justify-end' }">
-    <!-- Soft red from COLORS.md (red-500), like Delete task: the classes replace the neutral color in each state. -->
+  <!-- The button only opens the confirmation; the tasks are deleted from there. Near the top of the screen instead of the middle (clear of the notch), like the other popups. Closing it (its own X or a tap outside) keeps the tasks. -->
+  <UModal v-model:open="confirming" title="Clear these tasks?" :description="description" :ui="{ content: 'top-[max(1rem,env(safe-area-inset-top))] translate-y-0' }">
+    <!-- xl made 48px tall by py-3, like the popup buttons, with smaller text (text-sm). Soft orange from COLORS.md (amber-500): the classes replace the neutral color in each state. -->
     <UButton
       icon="i-lucide-trash-2"
-      label="Clear tasks"
+      label="Clear"
       color="neutral"
       variant="soft"
       size="xl"
       block
       :disabled="disabled"
-      class="bg-red-500/10 text-red-500 outline-red-500/25 hover:bg-red-500/15 active:bg-red-500/15 disabled:bg-red-500/10 aria-disabled:bg-red-500/10"
+      class="py-3 text-sm bg-amber-500/10 text-amber-500 outline-amber-500/25 hover:bg-amber-500/15 active:bg-amber-500/15 disabled:bg-amber-500/10 aria-disabled:bg-amber-500/10"
     />
-    <template #footer>
-      <UButton label="Keep tasks" variant="soft" color="neutral" @click="confirming = false" />
-      <!-- Solid red from COLORS.md (red-500), like Delete task's confirm button. -->
+    <template #body>
+      <!-- Full width, xl made 48px tall by py-3, like the other popups' buttons. Soft red from COLORS.md (red-500): the classes replace Nuxt UI's neutral color in each state. -->
       <UButton
         label="Clear tasks"
         color="neutral"
+        variant="soft"
+        size="xl"
+        block
         loading-auto
-        class="bg-red-500 outline-red-500 hover:bg-red-500/90 active:bg-red-500/90 disabled:bg-red-500 aria-disabled:bg-red-500"
+        class="py-3 bg-red-500/10 text-red-500 outline-red-500/25 hover:bg-red-500/15 active:bg-red-500/15 disabled:bg-red-500/10 aria-disabled:bg-red-500/10"
         @click="confirmClear"
       />
     </template>

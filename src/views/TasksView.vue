@@ -7,7 +7,8 @@ import TaskList from '../components/tasks/TaskList.vue'
 </script>
 
 <template>
-  <ViewHeader>
+  <!-- mb-8: twice the page's usual gap (space-y-4) between the top bar and the tasks. -->
+  <ViewHeader class="mb-8">
     <NewTaskButton />
   </ViewHeader>
   <TaskList />

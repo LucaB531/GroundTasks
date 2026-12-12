@@ -32,12 +32,35 @@ async function save() {
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Remarks" @update:open="(value) => value && fill()">
+  <!-- Near the top of the screen instead of the middle (clear of the notch), like the task popups, so the phone keyboard doesn't cover it. -->
+  <UModal
+    v-model:open="open"
+    title="Remarks"
+    :ui="{ content: 'top-[max(1rem,env(safe-area-inset-top))] translate-y-0' }"
+    @update:open="(value) => value && fill()"
+  >
     <UButton icon="i-lucide-message-square-text" :label="label" variant="ghost" color="neutral" :ui="ui" />
     <template #body>
       <form class="space-y-4" @submit.prevent="save">
-        <UTextarea v-model="remarks" :rows="4" autoresize placeholder="Remarks" class="w-full" />
-        <UButton type="submit" label="Save" block />
+        <!-- The text box's border in primary (sky-400, COLORS.md) while typing, like the task popups' inputs. -->
+        <UTextarea
+          v-model="remarks"
+          :rows="4"
+          autoresize
+          placeholder="Remarks"
+          :ui="{ base: 'focus-visible:ring-sky-400 outline-sky-400/25' }"
+          class="w-full"
+        />
+        <!-- Same as the task popups' Create and Save: xl made 48px tall by py-3, soft primary from COLORS.md (sky-400); the classes replace Nuxt UI's neutral color in each state. -->
+        <UButton
+          type="submit"
+          label="Save"
+          variant="soft"
+          size="xl"
+          block
+          loading-auto
+          class="py-3 bg-sky-400/10 text-sky-400 outline-sky-400/25 hover:bg-sky-400/15 active:bg-sky-400/15 disabled:bg-sky-400/10 aria-disabled:bg-sky-400/10"
+        />
       </form>
     </template>
   </UModal>

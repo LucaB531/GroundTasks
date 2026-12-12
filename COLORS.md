@@ -21,6 +21,7 @@ shade, and nothing else:
 
 | Name | Tailwind color | Example classes |
 |---|---|---|
+| primary | `sky-400` | `text-sky-400`, `bg-sky-400`, `border-sky-400` |
 | red | `red-500` | `text-red-500`, `bg-red-500`, `border-red-500` |
 | orange | `amber-500` | `text-amber-500`, `bg-amber-500`, `border-amber-500` |
 | teal | `teal-500` | `text-teal-500`, `bg-teal-500`, `border-teal-500` |
@@ -31,6 +32,11 @@ shade, and nothing else:
 
 Names follow what you ask for, not Tailwind's names: "orange" is Tailwind's
 `amber`. Tailwind's own `orange` is not used.
+
+"primary" is the app's main color, `sky-400`. It's a palette name like the
+others: it is not Nuxt UI's `primary` color role, which stays neutral (see
+rule 4), so `color="primary"` and `text-primary` are still grey. Use the
+`sky-400` classes.
 
 To add a color, add a row here first, then use it in the app.
 
